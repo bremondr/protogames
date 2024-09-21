@@ -11,7 +11,7 @@
 .canvas {
   background-color: #fff0;
   width: 100%;
-  height: 100%;
+  height: 100vh;
   padding-bottom: 0;
   padding-right: 0;
 }
