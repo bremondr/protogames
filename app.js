@@ -108,8 +108,9 @@ function generateFlatTopGrid() {
     const horiz = (3 / 2) * hexRadius;
     const vert = hexHeight;
 
-    const cols = Math.floor((canvas.width - 2 * margin) / horiz);
-    const rows = Math.floor((canvas.height - 2 * margin) / vert);
+    // Adjust the number of columns and rows to ensure hexagons fit within the canvas
+    const cols = Math.floor((canvas.width - margin) / horiz);
+    const rows = Math.floor((canvas.height - margin) / vert);
 
     shapeGrid = [];
 
@@ -120,17 +121,18 @@ function generateFlatTopGrid() {
             let x = q * horiz + margin;
             let y = r * vert + margin;
 
+            // Offset every other column for the flat-top layout
             if (q % 2 !== 0) {
                 y += vert / 2;
             }
 
-            if (x + hexRadius <= canvas.width - margin && y + hexHeight / 2 <= canvas.height - margin) {
-                shapeGrid[r][q] = { x, y, color: defaultColor, rotation: 0, type: 'FlatTopHex' };
-                drawHexagon(x, y, defaultColor);
-            }
+            // Directly draw the hexagons, no need for bounds checking anymore
+            shapeGrid[r][q] = { x, y, color: defaultColor, rotation: 0, type: 'FlatTopHex' };
+            drawHexagon(x, y, defaultColor);
         }
     }
 }
+
 
 function generatePointyTopGrid() {
     clearCanvas();
@@ -138,8 +140,9 @@ function generatePointyTopGrid() {
     const horiz = Math.sqrt(3) * hexRadius;
     const vert = (3 / 2) * hexRadius;
 
-    const cols = Math.floor((canvas.width - 2 * margin) / horiz);
-    const rows = Math.floor((canvas.height - 2 * margin) / vert);
+    // Adjust the number of columns and rows to ensure hexagons fit within the canvas
+    const cols = Math.floor((canvas.width - margin) / horiz);
+    const rows = Math.floor((canvas.height - margin) / vert);
 
     shapeGrid = [];
 
@@ -150,17 +153,18 @@ function generatePointyTopGrid() {
             let x = q * horiz + margin;
             let y = r * vert + margin;
 
+            // Offset every other row for the pointy top layout
             if (r % 2 !== 0) {
-                x += (hexRadius * Math.sqrt(3)) / 2;
+                x += horiz / 2;
             }
 
-            if (x + hexWidth / 2 <= canvas.width - margin && y + hexHeight / 2 <= canvas.height - margin) {
-                shapeGrid[r][q] = { x, y, color: defaultColor, rotation: Math.PI / 6, type: 'PointyTopHex' };
-                drawHexagon(x, y, defaultColor, Math.PI / 6);
-            }
+            // Directly draw the hexagons, no need for bounds checking anymore
+            shapeGrid[r][q] = { x, y, color: defaultColor, rotation: Math.PI / 6, type: 'PointyTopHex' };
+            drawHexagon(x, y, defaultColor, Math.PI / 6);
         }
     }
 }
+
 
 function generateTriangleGrid() {
     clearCanvas();
