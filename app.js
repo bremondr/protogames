@@ -213,27 +213,72 @@ function generateTriangleGrid() {
 function isPointInFlatTopHexagon(px, py, hex) {
     const dx = px - hex.x;
     const dy = py - hex.y;
-    
-    // Check if point is within hexagon bounds
-    const q = Math.abs(dx) <= hexRadius;
-    const r = Math.abs(dy) <= hexRadius * Math.sqrt(3) / 2;
-    const inside = q && r;
-    
-    return inside;
+
+    // Compensate for vertical offset in staggered columns
+    const offsetY = (hex.q % 2 === 0) ? 0 : hexHeight / 2;  // Adjust for staggered rows
+    const adjustedDy = dy - offsetY;
+
+    // Normalize coordinates for a flat-top hexagon
+    const qx = Math.abs(dx) / hexRadius;
+    const qy = Math.abs(adjustedDy) / hexRadius;
+
+    // Hexagons have a diamond-like bounding region based on their geometric properties
+    if (qx > 1 || qy > Math.sqrt(3) / 2) return false;
+
+    // If inside the diamond bounding box, check if it's actually inside the hexagon
+    return (Math.sqrt(3) * qx + qy <= Math.sqrt(3));
 }
 
 function isPointInPointyTopHexagon(px, py, hex) {
-    const dx = px - hex.x;
-    const dy = py - hex.y;
+    const hx = hex.x; // hexagon center x
+    const hy = hex.y; // hexagon center y
+    const r = hexRadius; // radius of the hexagon
 
-    const rotatedX = dx * Math.cos(Math.PI / 6) - dy * Math.sin(Math.PI / 6);
-    const rotatedY = dx * Math.sin(Math.PI / 6) + dy * Math.cos(Math.PI / 6);
+    // Function to determine the sign of the equation for a line
+    function sign(x, y, a, b, c) {
+        return a * x + b * y + c;
+    }
 
-    const withinX = Math.abs(rotatedX) <= hexRadius;
-    const withinY = Math.abs(rotatedY) <= hexRadius * Math.sqrt(3) / 2;
+    // Equations for the six sides (coefficients for line equations)
+    const sqrt3 = Math.sqrt(3);
+    
+    // Side 1: Top-right side (-sqrt(3)x - y + sqrt(3)/2)
+    const side1 = sign(px - hx, py - hy, -sqrt3, -1, sqrt3 * r);
+    const centerSide1 = sign(0, 0, -sqrt3, -1, sqrt3 * r);
+    
+    // Side 2: Right side (x - r)
+    const side2 = sign(px - hx, py - hy, 1, 0, -r);
+    const centerSide2 = sign(0, 0, 1, 0, -r);
+    
+    // Side 3: Bottom-right side (sqrt(3)x - y + sqrt(3)/2)
+    const side3 = sign(px - hx, py - hy, sqrt3, -1, sqrt3 * r);
+    const centerSide3 = sign(0, 0, sqrt3, -1, sqrt3 * r);
+    
+    // Side 4: Bottom-left side (sqrt(3)x + y - sqrt(3)/2)
+    const side4 = sign(px - hx, py - hy, sqrt3, 1, sqrt3 * r);
+    const centerSide4 = sign(0, 0, sqrt3, 1, sqrt3 * r);
+    
+    // Side 5: Left side (x + r)
+    const side5 = sign(px - hx, py - hy, 1, 0, r);
+    const centerSide5 = sign(0, 0, 1, 0, r);
+    
+    // Side 6: Top-left side (-sqrt(3)x + y - sqrt(3)/2)
+    const side6 = sign(px - hx, py - hy, -sqrt3, 1, sqrt3 * r);
+    const centerSide6 = sign(0, 0, -sqrt3, 1, sqrt3 * r);
 
-    return withinX && withinY;
+    // Check if point is on the same side as the center for all 6 sides
+    if ((side1 * centerSide1 > 0) &&
+        (side2 * centerSide2 > 0) &&
+        (side3 * centerSide3 > 0) &&
+        (side4 * centerSide4 > 0) &&
+        (side5 * centerSide5 > 0) &&
+        (side6 * centerSide6 > 0)) {
+        return true;
+    }
+
+    return false;
 }
+
 
 function sign(p1, p2, p3) {
     return (p1.x - p3.x) * (p2.y - p3.y) - (p2.x - p3.x) * (p1.y - p3.y);
