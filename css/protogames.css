@@ -2,18 +2,33 @@
   --button-size: 80px;
 }
 
+.body {
+  width: 100%;
+  height: 100vh;
+  /*IF YOU REALLY WANT TO FORCE THE ISSUE*/
+  overflow: hidden;
+  padding: 0;
+  margin: 0;
+}
+
+.All subsequent child{
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
 .section {
   background-color: #e1e1e1;
-  height: 100vh;
-  padding: 10px;
+  height: 100%;
+
 }
 
 .canvas {
   background-color: #fff0;
   width: 100%;
-  height: 100vh;
-  padding-bottom: 0;
-  padding-right: 0;
+  height: 100%;
+  padding: 0;
+  margin: 0;
 }
 
 .shapes {
@@ -72,12 +87,12 @@
 
 .admin {
   grid-column-gap: 10px;
-  grid-row-gap: 10px;
+  grid-row-gap: 0px;
   object-fit: fill;
   flex-flow: row;
   justify-content: center;
   align-items: center;
-  margin: auto auto 10px;
+  margin: auto auto 20px;
   display: flex;
   position: fixed;
   inset: auto 0% 0%;
