@@ -77,7 +77,7 @@ test('the defaults are valid, everything off, a fresh copy every time, and the s
     assert.ok(accepted(a));
     a.columns.symbols = 'greek';
     assert.equal(Labels.defaults().columns.symbols, 'letters');
-    const migrated = PF.MIGRATIONS[6](JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'v6-space-arctic.protogames.json'), 'utf8')));
+    const migrated = PF.MIGRATIONS[7](JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'v7-space-arctic.protogames.json'), 'utf8')));
     assert.deepEqual(plain(Labels.defaults()), plain(migrated.appState.labels), 'config default and migration default agree');
 });
 

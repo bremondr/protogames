@@ -55,7 +55,7 @@ test('a legacy v0 project (string version "1.0") still loads and keeps its data'
     assert.equal(loaded.projectName, 'legacy-board');
     assert.equal(loaded.created, legacy.created);
     assert.equal(loaded.appState.polygons.length, legacy.appState.polygons.length);
-    assert.deepEqual(loaded.appState.boardConfig, legacy.appState.boardConfig);
+    assert.deepEqual(loaded.appState.boardConfig, { ...legacy.appState.boardConfig, center: 'tile' }, 'the board is untouched, the centre written down');
     assert.equal(loaded.appState.polygons[0].color, '#2D5016');
     assert.equal(loaded.appState.polygons[2].object, 'castle');
 });
@@ -553,6 +553,7 @@ test('older files that name the square board go through every step to a rectangl
 // ---- v5 -> v6: players, start markers and dice ------------------------------------------------------------
 
 const v5Project = () => fixture('v5-space-arctic.protogames.json');
+const v6Project = () => fixture('v6-space-arctic.protogames.json');
 const STANDARD_DICE = [3, 4, 6, 8, 10, 12, 20].map((sides) => ({ sides }));
 const RED = '#c62828';
 const BLUE = '#1565c0';
@@ -596,7 +597,7 @@ test('v5 to v6 keeps players and dice a file already has', () => {
 test('a v5 file loads through parse() as a current project with the standard dice', () => {
     const loaded = plain(PF.parse(JSON.stringify(v5Project())));
     assert.equal(loaded.version, PF.CURRENT_VERSION);
-    assert.equal(PF.CURRENT_VERSION, 7);
+    assert.equal(PF.CURRENT_VERSION, 8);
     assert.deepEqual(loaded.appState.players, []);
     assert.deepEqual(loaded.appState.dice, STANDARD_DICE);
 });
@@ -696,9 +697,70 @@ test('dice are checked: a list of different dice with 2 to 1000 sides', () => {
     assert.doesNotThrow(() => PF.validate(withPlayers([], Array.from({ length: 20 }, (_, i) => ({ sides: i + 2 })))));
 });
 
-// ---- v6 -> v7: coordinate labels ---------------------------------------------------------------------------------
+// ---- v6 -> v7: the centre of a board -----------------------------------------------------------------------------
 
-const v6Project = () => fixture('v6-space-arctic.protogames.json');
+const withBoard = (patch) => {
+    const project = v6Project();
+    project.appState.boardConfig = { ...project.appState.boardConfig, ...patch };
+    return project;
+};
+
+test('v6 to v7 writes down the centre a board always had: triangles around a point, everything else around a tile', () => {
+    const centerOf = (patch) => plain(PF.MIGRATIONS[6](withBoard(patch))).appState.boardConfig.center;
+    assert.equal(centerOf({ boardShape: 'hexagon', gridType: 'hexagon' }), 'tile');
+    assert.equal(centerOf({ boardShape: 'circle', gridType: 'hexagon' }), 'tile');
+    assert.equal(centerOf({ boardShape: 'circle', gridType: 'square' }), 'tile');
+    assert.equal(centerOf({ boardShape: 'hexagon', gridType: 'triangle' }), 'point');
+    assert.equal(centerOf({ boardShape: 'circle', gridType: 'triangle' }), 'point');
+    // other shapes have no centre to choose; they get the plain default
+    for (const boardShape of ['rectangle', 'triangle', 'infinite', 'country']) {
+        for (const gridType of ['hexagon', 'square', 'triangle']) assert.equal(centerOf({ boardShape, gridType }), 'tile', `${boardShape} ${gridType}`);
+    }
+});
+
+test('v6 to v7 changes nothing else, keeps a centre a file already has, and does not mutate its input', () => {
+    const source = withBoard({ boardShape: 'hexagon', gridType: 'triangle', radius: 4 });
+    const migrated = plain(PF.MIGRATIONS[6](source));
+    assert.equal(migrated.version, 7);
+    const expected = JSON.parse(JSON.stringify(source));
+    expected.version = 7;
+    expected.appState.boardConfig.center = 'point';
+    assert.deepEqual(migrated, expected);
+    assert.equal(source.version, 6, 'the input is not mutated');
+    assert.equal(source.appState.boardConfig.center, undefined);
+    assert.equal(plain(PF.MIGRATIONS[6](withBoard({ boardShape: 'hexagon', gridType: 'triangle', center: 'tile' }))).appState.boardConfig.center, 'tile');
+    assert.equal(plain(PF.MIGRATIONS[6]({ version: 6 })).version, 7, 'incomplete data does not throw');
+    assert.equal(plain(PF.MIGRATIONS[6]({ version: 6, appState: { boardConfig: null } })).version, 7);
+});
+
+test('every older fixture arrives with a centre', () => {
+    for (const name of ['v0-legacy-project.protogames.json', 'v1-space-arctic.protogames.json', 'v2-space-arctic.protogames.json', 'v3-space-arctic.protogames.json', 'v4-space-arctic.protogames.json', 'v4-square-board.protogames.json', 'v5-space-arctic.protogames.json', 'v6-space-arctic.protogames.json']) {
+        const loaded = plain(PF.parse(JSON.stringify(fixture(name))));
+        assert.equal(loaded.version, PF.CURRENT_VERSION, name);
+        assert.ok(['tile', 'point'].includes(loaded.appState.boardConfig.center), name);
+    }
+});
+
+test('the centre is checked', () => {
+    const project = plain(PF.parse(JSON.stringify(v6Project())));
+    for (const center of ['tile', 'point']) {
+        project.appState.boardConfig.center = center;
+        assert.doesNotThrow(() => PF.validate(project), center);
+    }
+    for (const bad of ['middle', '', null, 3, undefined]) {
+        project.appState.boardConfig.center = bad;
+        throwsFormatError(() => PF.validate(project), 'invalid', /unknown centre/);
+    }
+});
+
+test('a legacy triangle hexagon board keeps its tiles: the file loads and its tile count still matches the saved board', () => {
+    const loaded = plain(PF.parse(JSON.stringify(withBoard({ boardShape: 'hexagon', gridType: 'triangle' }))));
+    assert.equal(loaded.appState.boardConfig.center, 'point');
+    assert.equal(loaded.appState.polygons.length, v6Project().appState.polygons.length, 'the tiles are untouched');
+});
+// ---- v7 -> v8: coordinate labels ---------------------------------------------------------------------------------
+
+const v7Project = () => fixture('v7-space-arctic.protogames.json');
 const NO_LABELS = {
     enabled: false,
     onTiles: false,
@@ -708,39 +770,39 @@ const NO_LABELS = {
     placement: 'auto'
 };
 const withLabels = (labels) => {
-    const project = plain(PF.parse(JSON.stringify(v6Project())));
+    const project = plain(PF.parse(JSON.stringify(v7Project())));
     project.appState.labels = labels;
     return project;
 };
 const labelsOf = (patch) => ({ ...JSON.parse(JSON.stringify(NO_LABELS)), ...patch });
 
-test('v6 to v7 adds coordinate labels that are switched off, and changes nothing else', () => {
-    const source = v6Project();
-    const migrated = plain(PF.MIGRATIONS[6](source));
-    assert.equal(migrated.version, 7);
+test('v7 to v8 adds coordinate labels that are switched off, and changes nothing else', () => {
+    const source = v7Project();
+    const migrated = plain(PF.MIGRATIONS[7](source));
+    assert.equal(migrated.version, 8);
     assert.deepEqual(migrated.appState.labels, NO_LABELS);
     const expected = JSON.parse(JSON.stringify(source));
-    expected.version = 7;
+    expected.version = 8;
     expected.appState.labels = NO_LABELS;
     assert.deepEqual(migrated, expected);
-    assert.equal(source.version, 6, 'the input is not mutated');
+    assert.equal(source.version, 7, 'the input is not mutated');
     assert.equal(source.appState.labels, undefined);
 });
 
-test('v6 to v7 keeps labels a file already has, and does not share the default object between projects', () => {
-    const source = v6Project();
+test('v7 to v8 keeps labels a file already has, and does not share the default object between projects', () => {
+    const source = v7Project();
     source.appState.labels = labelsOf({ enabled: true, placement: 'outline' });
-    const migrated = plain(PF.MIGRATIONS[6](source));
+    const migrated = plain(PF.MIGRATIONS[7](source));
     assert.equal(migrated.appState.labels.enabled, true);
     assert.equal(migrated.appState.labels.placement, 'outline');
-    const a = PF.MIGRATIONS[6](v6Project());
-    const b = PF.MIGRATIONS[6](v6Project());
+    const a = PF.MIGRATIONS[7](v7Project());
+    const b = PF.MIGRATIONS[7](v7Project());
     a.appState.labels.columns.symbols = 'greek';
     assert.equal(b.appState.labels.columns.symbols, 'letters');
 });
 
 test('every older fixture arrives with coordinate labels switched off', () => {
-    for (const name of ['v0-legacy-project.protogames.json', 'v1-space-arctic.protogames.json', 'v2-space-arctic.protogames.json', 'v3-space-arctic.protogames.json', 'v4-space-arctic.protogames.json', 'v4-square-board.protogames.json', 'v5-space-arctic.protogames.json', 'v6-space-arctic.protogames.json']) {
+    for (const name of ['v0-legacy-project.protogames.json', 'v1-space-arctic.protogames.json', 'v2-space-arctic.protogames.json', 'v3-space-arctic.protogames.json', 'v4-space-arctic.protogames.json', 'v4-square-board.protogames.json', 'v5-space-arctic.protogames.json', 'v6-space-arctic.protogames.json', 'v7-space-arctic.protogames.json', 'v7-space-arctic.protogames.json']) {
         const loaded = plain(PF.parse(JSON.stringify(fixture(name))));
         assert.equal(loaded.version, PF.CURRENT_VERSION, name);
         assert.deepEqual(loaded.appState.labels, NO_LABELS, name);
@@ -802,7 +864,7 @@ test('coordinate labels are checked: switch, placement, symbol sets, lists, star
     assert.doesNotThrow(() => PF.validate(withLabels(labelsOf({ columns: column({ custom: 'ab\u00e9d \u2660\ufe0f' }) }))), 'four characters, not four bytes');
 });
 
-test('a project from a newer app than this one is still refused (format 8)', () => {
+test('a project from a newer app than this one is still refused (format 9)', () => {
     const project = withLabels(NO_LABELS);
     project.version = PF.CURRENT_VERSION + 1;
     throwsFormatError(() => PF.parse(JSON.stringify(project)), 'newer-version');

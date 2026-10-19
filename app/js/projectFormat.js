@@ -17,9 +17,10 @@
  * read live app config inside them.
  */
 const ProjectFormat = (() => {
-    const CURRENT_VERSION = 7;
+    const CURRENT_VERSION = 8;
 
     const GRID_TYPES = ['hexagon', 'square', 'triangle'];
+    const BOARD_CENTERS = ['tile', 'point'];
     const BOARD_SHAPES = ['hexagon', 'rectangle', 'triangle', 'circle', 'infinite', 'country'];
     const COUNTRY_PARTS = ['main', 'nearby', 'all'];
     const MAX_COUNTRY_NAME = 100;
@@ -222,13 +223,30 @@ const ProjectFormat = (() => {
     }
 
     /**
-     * v6 -> v7: coordinate labels. A design now carries the settings for the column and row labels drawn
-     * outside the board and on the tiles, with the indexing ("auto" lets the board decide). Existing projects get them switched off. The settings are a frozen copy: they
-     * must not follow later changes to the app's own defaults.
+     * v6 -> v7: the centre of a board. Hexagon and circle boards are built around a tile or around the
+     * point where tiles meet, for every tile shape. Until now the tile shape decided: triangles were
+     * built around a point, everything else around a tile. The migration writes that down, so the
+     * board does not change.
      */
     function migrateV6toV7(project) {
         const next = clone(project);
         next.version = 7;
+        const config = isObject(next.appState) && isObject(next.appState.boardConfig) ? next.appState.boardConfig : null;
+        if (config && config.center === undefined) {
+            const central = config.boardShape === 'hexagon' || config.boardShape === 'circle';
+            config.center = central && config.gridType === 'triangle' ? 'point' : 'tile';
+        }
+        return next;
+    }
+
+    /**
+     * v7 -> v8: coordinate labels. A design now carries the settings for the column and row labels drawn
+     * outside the board and on the tiles, with the indexing ("auto" lets the board decide). Existing projects get them switched off. The settings are a frozen copy: they
+     * must not follow later changes to the app's own defaults.
+     */
+    function migrateV7toV8(project) {
+        const next = clone(project);
+        next.version = 8;
         const state = isObject(next.appState) ? next.appState : null;
         if (state && !isObject(state.labels)) {
             state.labels = {
@@ -251,7 +269,8 @@ const ProjectFormat = (() => {
         3: migrateV3toV4,
         4: migrateV4toV5,
         5: migrateV5toV6,
-        6: migrateV6toV7
+        6: migrateV6toV7,
+        7: migrateV7toV8
     };
 
     /**
@@ -295,6 +314,7 @@ const ProjectFormat = (() => {
         if (!isObject(config)) fail('The project has no board settings (appState.boardConfig is missing).');
         if (!GRID_TYPES.includes(config.gridType)) fail(`The board has an unknown tile shape (${JSON.stringify(config.gridType)}).`);
         if (!BOARD_SHAPES.includes(config.boardShape)) fail(`The board has an unknown board shape (${JSON.stringify(config.boardShape)}).`);
+        if (!BOARD_CENTERS.includes(config.center)) fail(`The board has an unknown centre (${JSON.stringify(config.center)}).`);
         // Upper limits match what the board controls and share links can produce (a hexagon board of
         // radius 100 is 201 tiles wide); anything bigger would hang the tab when the board is rebuilt.
         for (const key of ['width', 'height']) {
