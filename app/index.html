@@ -97,194 +97,204 @@
             <section class="panel" aria-labelledby="board-setup-title">
                 <h2 id="board-setup-title"><button type="button" class="panel-toggle" aria-expanded="true"><span>Board Setup</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></h2>
                 <form class="panel-form">
-                    <label class="field">
-                        <span class="field-label">Tile shape</span>
-                        <select name="gridType" aria-label="Select tile shape">
-                            <option value="hexagon" selected>Hexagon</option>
-                            <option value="square">Square</option>
-                            <option value="triangle">Triangle</option>
-                            <option value="voronoi">Irregular</option>
-                        </select>
-                    </label>
-                    <div class="field">
-                        <span class="field-label" id="boardShapeLabel">Board shape</span>
-                        <!-- The list with pictures (boardPicker.js) drives this select, which stays the single source of truth. -->
-                        <select name="boardOutline" class="visually-hidden" aria-hidden="true" tabindex="-1">
-                            <option value="hexagon" selected>Hexagon</option>
-                            <option value="rectangle">Rectangle</option>
-                            <option value="triangle">Triangle</option>
-                            <option value="circle">Circle</option>
-                            <option value="infinite">Infinite canvas</option>
-                            <option value="country">Country</option>
-                            <option value="radial">Radial</option>
-                            <option value="random">Random</option>
-                        </select>
-                        <div id="boardShapePicker" class="board-picker" data-labelled-by="boardShapeLabel"></div>
-                    </div>
-                    <label class="field" id="orientationField">
-                        <span class="field-label">Tile orientation</span>
-                        <select name="gridOrientation" aria-label="Select tile orientation">
-                            <option value="pointy-top" selected>Pointy-top</option>
-                            <option value="flat-top">Flat-top</option>
-                            <!-- <option value="orthogonal">Orthogonal</option>
-                            <option value="diagonal">Diagonal</option> -->
-                        </select>
-                    </label>
-                    <div class="field hidden" id="triangleOrientationField">
-                        <span class="field-label">Triangle orientation</span>
-                        <select name="triangleOrientation" aria-label="Select triangle orientation">
-                            <option value="point-up" selected>Point up</option>
-                            <option value="point-down">Point down</option>
-                        </select>
-                    </div>
-                    <div class="field hidden" id="centerField">
-                        <span class="field-label">Centre of the board</span>
-                        <select name="boardCenter" aria-label="What the board is built around">
-                            <option value="tile" selected>A tile</option>
-                            <option value="point">A point between tiles</option>
-                        </select>
-                    </div>
-                    <div class="field hidden" id="radiusField">
-                        <span class="field-label" id="radiusLabel">Size (layers from the centre)</span>
-                        <input type="number" name="boardRadius" min="1" max="50" step="1" value="6" aria-label="Board size in layers from the centre">
-                        <p class="field-hint" id="radiusHint">Layer 1 is the centre; each layer adds a ring around it.</p>
-                    </div>
-                    <div class="field hidden" id="sizeField">
-                        <span class="field-label" id="sizeLabel">Size (tiles per side)</span>
-                        <input type="number" name="boardSize" min="1" step="1" value="10" aria-label="Board size">
-                    </div>
-                    <div class="hidden" id="countryFields">
-                        <label class="field">
-                            <span class="field-label">Country</span>
-                            <input type="text" id="countryInput" list="countryList" value="Czechia" autocomplete="off" spellcheck="false" placeholder="Country, e.g. Czechia" aria-label="Country">
-                            <datalist id="countryList"></datalist>
-                        </label>
-                        <label class="field">
-                            <span class="field-label">Tiles across</span>
-                            <input type="number" id="countryAcross" min="2" max="120" step="1" value="24" aria-label="Tiles across">
-                            <p class="field-hint">Rows follow from the country's proportions.</p>
-                        </label>
-                        <div class="field">
-                            <span class="field-label">Islands</span>
-                            <div id="countryParts" class="mode-switch" role="group" aria-label="Islands">
-                                <button type="button" data-value="main" aria-pressed="false">Main</button>
-                                <button type="button" data-value="nearby" aria-pressed="true">Nearby</button>
-                                <button type="button" data-value="all" aria-pressed="false">All</button>
+                    <details class="setup-section" id="setupSection-tiles" data-section="tiles">
+                        <summary><span class="setup-section-title">Tiles</span><span class="setup-section-summary" id="setupSummary-tiles"></span></summary>
+                        <div class="setup-section-body">
+                            <div class="field">
+                                <span class="field-label" id="tileShapeLabel">Tile shape</span>
+                                <!-- The list with pictures (tilePicker.js) drives this select and the orientation selects, which stay the source of truth. -->
+                                <select name="gridType" class="visually-hidden" aria-hidden="true" tabindex="-1">
+                                    <option value="hexagon" selected>Hexagon</option>
+                                    <option value="square">Square</option>
+                                    <option value="triangle">Triangle</option>
+                                    <option value="voronoi">Irregular</option>
+                                </select>
+                                <div id="tileShapePicker" class="board-picker" data-labelled-by="tileShapeLabel"></div>
                             </div>
-                            <p class="field-hint" id="countryPartsHint">Adds island chains close to the coast; far territories are left out.</p>
-                        </div>
-                        <label class="country-borders hidden" id="countryBordersRow">
-                            <input type="checkbox" id="countryBorders" checked>
-                            Highlight borders between countries
-                        </label>
-                        <p class="field-hint" id="countryStatus" role="status"></p>
-                        <p class="field-hint">Outlines: Natural Earth (1:50m)</p>
-                    </div>
-                    <div class="hidden" id="radialFields">
-                        <label class="field">
-                            <span class="field-label">Rings</span>
-                            <input type="number" id="radialRings" min="1" max="24" step="1" value="4" aria-label="Number of rings">
-                        </label>
-                        <label class="field">
-                            <span class="field-label">Spaces in the first ring</span>
-                            <input type="number" id="radialSectors" min="3" max="48" step="1" value="12" aria-label="Spaces in the first ring">
-                        </label>
-                        <label class="field">
-                            <span class="field-label">Empty middle (rings)</span>
-                            <input type="number" id="radialHole" min="0" max="4" step="1" value="1" aria-label="Width of the empty middle, in rings">
-                            <p class="field-hint">0 lets the first ring reach the centre as pie slices.</p>
-                        </label>
-                        <label class="country-borders" id="radialGrowRow">
-                            <input type="checkbox" id="radialGrow" checked>
-                            More spaces in the outer rings
-                        </label>
-                    </div>
-                    <div class="hidden" id="randomFields">
-                        <div class="field">
-                            <span class="field-label" id="randomMapLabel">Map</span>
-                            <div id="randomMap" class="mode-switch" role="group" aria-labelledby="randomMapLabel">
-                                <button type="button" data-value="island" aria-pressed="true">Island</button>
-                                <button type="button" data-value="archipelago" aria-pressed="false">Archipelago</button>
-                                <button type="button" data-value="lakes" aria-pressed="false">Lakes</button>
-                            </div>
-                            <p class="field-hint" id="randomMapHint"></p>
-                        </div>
-                        <div class="field hidden" id="randomLakeField">
-                            <span class="field-label" id="randomLakeLabel">Lakes are</span>
-                            <div id="randomLakeMode" class="mode-switch" role="group" aria-labelledby="randomLakeLabel">
-                                <button type="button" data-value="hole" aria-pressed="true">Holes</button>
-                                <button type="button" data-value="water" aria-pressed="false">Water tiles</button>
+                            <div class="hidden" id="voronoiFields">
+                                <label class="field">
+                                    <span class="field-label range-label">Irregularity <output id="voronoiIrregularityValue">60%</output></span>
+                                    <input type="range" id="voronoiIrregularity" min="0" max="100" step="5" value="60" aria-label="Irregularity">
+                                    <p class="field-hint">0 gives hexagons; more moves every tile's middle further from its place.</p>
+                                </label>
+                                <label class="field">
+                                    <span class="field-label range-label">Even out sizes <output id="voronoiRelaxValue">2</output></span>
+                                    <input type="range" id="voronoiRelax" min="0" max="6" step="1" value="2" aria-label="Even out tile sizes, in steps">
+                                </label>
                             </div>
                         </div>
-                        <label class="field">
-                            <span class="field-label">Tiles across</span>
-                            <input type="number" id="randomAcross" min="4" max="80" step="1" value="24" aria-label="Tiles across">
-                            <p class="field-hint">Rows follow, so the board is about as tall as it is wide.</p>
-                        </label>
-                        <label class="field">
-                            <span class="field-label range-label">Coast roughness <output id="randomRoughnessValue">60%</output></span>
-                            <input type="range" id="randomRoughness" min="0" max="100" step="5" value="60" aria-label="Coast roughness">
-                        </label>
-                        <label class="field">
-                            <span class="field-label range-label">Amount of land <output id="randomLandValue">50%</output></span>
-                            <input type="range" id="randomLand" min="0" max="100" step="5" value="50" aria-label="Amount of land">
-                        </label>
-                    </div>
-                    <div class="hidden" id="voronoiFields">
-                        <label class="field">
-                            <span class="field-label range-label">Irregularity <output id="voronoiIrregularityValue">60%</output></span>
-                            <input type="range" id="voronoiIrregularity" min="0" max="100" step="5" value="60" aria-label="Irregularity">
-                            <p class="field-hint">0 gives hexagons; more moves every tile's middle further from its place.</p>
-                        </label>
-                        <label class="field">
-                            <span class="field-label range-label">Even out sizes <output id="voronoiRelaxValue">2</output></span>
-                            <input type="range" id="voronoiRelax" min="0" max="6" step="1" value="2" aria-label="Even out tile sizes, in steps">
-                        </label>
-                    </div>
-                    <div class="field hidden" id="seedField">
-                        <label class="field-label" for="randomSeed">Seed</label>
-                        <div class="random-seed-row">
-                            <input type="number" id="randomSeed" min="0" max="999999" step="1" value="1" aria-describedby="randomSeedHint">
-                            <button type="button" class="secondary-button" id="randomNewSeed">New seed</button>
+                    </details>
+                    <details class="setup-section" id="setupSection-board" data-section="board">
+                        <summary><span class="setup-section-title">Board</span><span class="setup-section-summary" id="setupSummary-board"></span></summary>
+                        <div class="setup-section-body">
+                            <div class="field">
+                                <span class="field-label" id="boardShapeLabel">Board shape</span>
+                                <!-- The list with pictures (boardPicker.js) drives this select, which stays the single source of truth. -->
+                                <select name="boardOutline" class="visually-hidden" aria-hidden="true" tabindex="-1">
+                                    <option value="hexagon" selected>Hexagon</option>
+                                    <option value="rectangle">Rectangle</option>
+                                    <option value="triangle">Triangle</option>
+                                    <option value="circle">Circle</option>
+                                    <option value="infinite">Infinite canvas</option>
+                                    <option value="country">Country</option>
+                                    <option value="radial">Radial</option>
+                                    <option value="random">Random</option>
+                                </select>
+                                <div id="boardShapePicker" class="board-picker" data-labelled-by="boardShapeLabel"></div>
+                            </div>
+                            <label class="field" id="orientationField">
+                                <span class="field-label">Tile orientation</span>
+                                <select name="gridOrientation" aria-label="Select tile orientation">
+                                    <option value="pointy-top" selected>Pointy-top</option>
+                                    <option value="flat-top">Flat-top</option>
+                                    <!-- <option value="orthogonal">Orthogonal</option>
+                                    <option value="diagonal">Diagonal</option> -->
+                                </select>
+                            </label>
+                            <div class="field hidden" id="triangleOrientationField">
+                                <span class="field-label">Triangle orientation</span>
+                                <select name="triangleOrientation" aria-label="Select triangle orientation">
+                                    <option value="point-up" selected>Point up</option>
+                                    <option value="point-down">Point down</option>
+                                </select>
+                            </div>
+                            <div class="field hidden" id="centerField">
+                                <span class="field-label">Centre of the board</span>
+                                <select name="boardCenter" aria-label="What the board is built around">
+                                    <option value="tile" selected>A tile</option>
+                                    <option value="point">A point between tiles</option>
+                                </select>
+                            </div>
+                            <div class="field hidden" id="radiusField">
+                                <span class="field-label" id="radiusLabel">Size (layers from the centre)</span>
+                                <input type="number" name="boardRadius" min="1" max="50" step="1" value="6" aria-label="Board size in layers from the centre">
+                                <p class="field-hint" id="radiusHint">Layer 1 is the centre; each layer adds a ring around it.</p>
+                            </div>
+                            <div class="field hidden" id="sizeField">
+                                <span class="field-label" id="sizeLabel">Size (tiles per side)</span>
+                                <input type="number" name="boardSize" min="1" step="1" value="10" aria-label="Board size">
+                            </div>
+                            <div class="hidden" id="countryFields">
+                                <label class="field">
+                                    <span class="field-label">Country</span>
+                                    <input type="text" id="countryInput" list="countryList" value="Czechia" autocomplete="off" spellcheck="false" placeholder="Country, e.g. Czechia" aria-label="Country">
+                                    <datalist id="countryList"></datalist>
+                                </label>
+                                <label class="field">
+                                    <span class="field-label">Tiles across</span>
+                                    <input type="number" id="countryAcross" min="2" max="120" step="1" value="24" aria-label="Tiles across">
+                                    <p class="field-hint">Rows follow from the country's proportions.</p>
+                                </label>
+                                <div class="field">
+                                    <span class="field-label">Islands</span>
+                                    <div id="countryParts" class="mode-switch" role="group" aria-label="Islands">
+                                        <button type="button" data-value="main" aria-pressed="false">Main</button>
+                                        <button type="button" data-value="nearby" aria-pressed="true">Nearby</button>
+                                        <button type="button" data-value="all" aria-pressed="false">All</button>
+                                    </div>
+                                    <p class="field-hint" id="countryPartsHint">Adds island chains close to the coast; far territories are left out.</p>
+                                </div>
+                                <label class="country-borders hidden" id="countryBordersRow">
+                                    <input type="checkbox" id="countryBorders" checked>
+                                    Highlight borders between countries
+                                </label>
+                                <p class="field-hint" id="countryStatus" role="status"></p>
+                                <p class="field-hint">Outlines: Natural Earth (1:50m)</p>
+                            </div>
+                            <div class="hidden" id="radialFields">
+                                <label class="field">
+                                    <span class="field-label">Rings</span>
+                                    <input type="number" id="radialRings" min="1" max="24" step="1" value="4" aria-label="Number of rings">
+                                </label>
+                                <label class="field">
+                                    <span class="field-label">Spaces in the first ring</span>
+                                    <input type="number" id="radialSectors" min="3" max="48" step="1" value="12" aria-label="Spaces in the first ring">
+                                </label>
+                                <label class="field">
+                                    <span class="field-label">Empty middle (rings)</span>
+                                    <input type="number" id="radialHole" min="0" max="4" step="1" value="1" aria-label="Width of the empty middle, in rings">
+                                    <p class="field-hint">0 lets the first ring reach the centre as pie slices.</p>
+                                </label>
+                                <label class="country-borders" id="radialGrowRow">
+                                    <input type="checkbox" id="radialGrow" checked>
+                                    More spaces in the outer rings
+                                </label>
+                            </div>
+                            <div class="hidden" id="randomFields">
+                                <div class="field">
+                                    <span class="field-label" id="randomMapLabel">Map</span>
+                                    <div id="randomMap" class="mode-switch" role="group" aria-labelledby="randomMapLabel">
+                                        <button type="button" data-value="island" aria-pressed="true">Island</button>
+                                        <button type="button" data-value="archipelago" aria-pressed="false">Archipelago</button>
+                                        <button type="button" data-value="lakes" aria-pressed="false">Lakes</button>
+                                    </div>
+                                    <p class="field-hint" id="randomMapHint"></p>
+                                </div>
+                                <div class="field hidden" id="randomLakeField">
+                                    <span class="field-label" id="randomLakeLabel">Lakes are</span>
+                                    <div id="randomLakeMode" class="mode-switch" role="group" aria-labelledby="randomLakeLabel">
+                                        <button type="button" data-value="hole" aria-pressed="true">Holes</button>
+                                        <button type="button" data-value="water" aria-pressed="false">Water tiles</button>
+                                    </div>
+                                </div>
+                                <label class="field">
+                                    <span class="field-label">Tiles across</span>
+                                    <input type="number" id="randomAcross" min="4" max="80" step="1" value="24" aria-label="Tiles across">
+                                    <p class="field-hint">Rows follow, so the board is about as tall as it is wide.</p>
+                                </label>
+                                <label class="field">
+                                    <span class="field-label range-label">Coast roughness <output id="randomRoughnessValue">60%</output></span>
+                                    <input type="range" id="randomRoughness" min="0" max="100" step="5" value="60" aria-label="Coast roughness">
+                                </label>
+                                <label class="field">
+                                    <span class="field-label range-label">Amount of land <output id="randomLandValue">50%</output></span>
+                                    <input type="range" id="randomLand" min="0" max="100" step="5" value="50" aria-label="Amount of land">
+                                </label>
+                            </div>
+                            <div class="field dimension-fields" id="rectangularFields">
+                                <label>
+                                    <span class="field-label" id="widthLabel">Width (columns)</span>
+                                    <input type="number" name="boardWidth" min="1" step="1" value="20" aria-label="Board width">
+                                </label>
+                                <label>
+                                    <span class="field-label" id="heightLabel">Height (rows)</span>
+                                    <input type="number" name="boardHeight" min="1" step="1" value="20" aria-label="Board height">
+                                </label>
+                                <p class="field-hint rectangle-hint">The same number for both gives a square board.</p>
+                            </div>
                         </div>
-                        <p class="field-hint" id="randomSeedHint">The same seed and settings always give the same board. New seed generates a fresh one.</p>
-                    </div>
-                    <div class="field dimension-fields" id="rectangularFields">
-                        <label>
-                            <span class="field-label" id="widthLabel">Width (columns)</span>
-                            <input type="number" name="boardWidth" min="1" step="1" value="20" aria-label="Board width">
-                        </label>
-                        <label>
-                            <span class="field-label" id="heightLabel">Height (rows)</span>
-                            <input type="number" name="boardHeight" min="1" step="1" value="20" aria-label="Board height">
-                        </label>
-                        <p class="field-hint rectangle-hint">The same number for both gives a square board.</p>
-                    </div>
-                    <label class="field" id="boardJitterField">
-                        <span class="field-label range-label">Corner wobble <output id="boardJitterValue">0%</output></span>
-                        <input type="range" id="boardJitter" min="0" max="100" step="5" value="0" aria-describedby="boardJitterHint">
-                        <p class="field-hint" id="boardJitterHint">Nudges the corners so the board looks hand drawn. Applies straight away; paint is kept.</p>
-                    </label>
-                    <div class="field" id="territoryField">
-                        <label class="field-label" for="territorySize">Group into territories</label>
-                        <select id="territorySize" aria-describedby="territoryHint">
-                            <option value="0" selected>Off</option>
-                            <option value="3">About 3 tiles each</option>
-                            <option value="6">About 6 tiles each</option>
-                            <option value="10">About 10 tiles each</option>
-                        </select>
-                        <p class="field-hint" id="territoryHint">Joins neighbouring tiles into larger spaces, like the regions of an area-control map. The tiles stay as faint lines inside.</p>
-                        <button type="button" class="secondary-button hidden" id="territoryReshuffle">Reshuffle territories</button>
-                        <input type="hidden" id="territorySeed" value="0">
-                    </div>
+                    </details>
+                    <details class="setup-section" id="setupSection-extras" data-section="extras">
+                        <summary><span class="setup-section-title">Extras</span><span class="setup-section-summary" id="setupSummary-extras"></span></summary>
+                        <div class="setup-section-body">
+                            <div class="field" id="territoryField">
+                                <label class="field-label" for="territorySize">Group into territories</label>
+                                <select id="territorySize" aria-describedby="territoryHint">
+                                    <option value="0" selected>Off</option>
+                                    <option value="3">About 3 tiles each</option>
+                                    <option value="6">About 6 tiles each</option>
+                                    <option value="10">About 10 tiles each</option>
+                                </select>
+                                <p class="field-hint" id="territoryHint">Joins neighbouring tiles into larger spaces, like the regions of an area-control map. The tiles stay as faint lines inside.</p>
+                                <button type="button" class="secondary-button hidden" id="territoryReshuffle">Reshuffle territories</button>
+                                <input type="hidden" id="territorySeed" value="0">
+                            </div>
+                            <label class="field" id="boardJitterField">
+                                <span class="field-label range-label">Corner wobble <output id="boardJitterValue">0%</output></span>
+                                <input type="range" id="boardJitter" min="0" max="100" step="5" value="0" aria-describedby="boardJitterHint">
+                                <p class="field-hint" id="boardJitterHint">Nudges the corners so the board looks hand drawn. Applies straight away; paint is kept.</p>
+                            </label>
+                            <div class="field hidden" id="seedField">
+                                <label class="field-label" for="randomSeed">Seed</label>
+                                <div class="random-seed-row">
+                                    <input type="number" id="randomSeed" min="0" max="999999" step="1" value="1" aria-describedby="randomSeedHint">
+                                    <button type="button" class="secondary-button" id="randomNewSeed">New seed</button>
+                                </div>
+                                <p class="field-hint" id="randomSeedHint">The same seed and settings always give the same board. New seed generates a fresh one.</p>
+                            </div>
+                        </div>
+                    </details>
                     <button type="button" class="primary-button" data-action="generate-board">Generate Board</button>
-                    <div class="field trim-board" id="trimBoardField">
-                        <div class="trim-board-buttons">
-                            <button type="button" class="secondary-button" id="trimBoardToggle" aria-pressed="false" aria-describedby="trimBoardHint">Trim board</button>
-                            <button type="button" class="secondary-button hidden" id="trimBoardRestore">Restore all</button>
-                        </div>
-                        <p class="field-hint" id="trimBoardHint" role="status">Remove single tiles from the board by hand.</p>
-                    </div>
                 </form>
             </section>
 
@@ -472,6 +482,30 @@
                         </div>
                     </div>
                     <p class="pop-note">Removes objects first, then start markers, then terrain. Separate from the brush size.</p>
+                </div>
+
+                <div id="trimGroup" class="eraser-group trim-group">
+                    <button type="button" id="trimButton" data-shortcut="tool-trim" class="eraser-button pg-tip" data-tip="Trim board" aria-pressed="false" aria-label="Trim board: remove or bring back tiles">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><path d="M20 4 8.12 15.88"></path><path d="M14.47 14.48 20 20"></path><path d="M8.12 8.12 12 12"></path></svg>
+                    </button>
+                    <button type="button" id="trimChevron" class="tool-chevron pg-tip" data-tip="Trim settings" aria-label="Trim settings" aria-expanded="false">
+                        <svg id="trimChevronIcon" class="chevron-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6"></path></svg>
+                    </button>
+                </div>
+                <div id="trimPopover" class="tool-popover pg-pop" role="dialog" aria-label="Trim settings">
+                    <div class="pop-row">
+                        <span class="pop-title" id="trimSizeLabel">Trim size</span>
+                        <div class="size-stepper" role="group" aria-labelledby="trimSizeLabel">
+                            <button type="button" id="trimSmaller" aria-label="Smaller trim">&minus;</button>
+                            <output id="trimSizeValue" aria-live="polite">1</output>
+                            <button type="button" id="trimLarger" aria-label="Larger trim">+</button>
+                        </div>
+                    </div>
+                    <p class="pop-note">Click or drag over tiles to remove them. Dashed outlines are tiles that are not on the board: click or drag over them to bring them back.</p>
+                    <div class="pop-row">
+                        <span class="pop-note" id="trimCount" role="status">Nothing trimmed yet.</span>
+                        <button type="button" class="secondary-button" id="trimRestore">Restore all</button>
+                    </div>
                 </div>
                 <span class="tool-sep" aria-hidden="true"></span>
                 <button type="button" class="tool-button pg-tip" data-tip="Undo" data-action="undo" data-shortcut="undo" aria-label="Undo">
@@ -820,6 +854,7 @@
     <script defer src="js/themeEditor.js"></script>
     <script defer src="js/infinite.js"></script>
     <script defer src="js/boardPicker.js"></script>
+    <script defer src="js/tilePicker.js"></script>
     <script defer src="js/countryBoard.js"></script>
     <script defer src="js/countryRegions.js"></script>
     <script defer src="js/radialBoard.js"></script>
@@ -828,6 +863,7 @@
     <script defer src="js/trimBoard.js"></script>
     <script defer src="js/wobbleControl.js"></script>
     <script defer src="js/territoryControl.js"></script>
+    <script defer src="js/setupSections.js"></script>
     <script defer src="js/print.js"></script>
     <script defer src="js/exportDialog.js"></script>
     <script defer src="js/loadDialog.js"></script>

@@ -192,7 +192,7 @@ The code in `geometry/random.js` is the exact definition; tests pin tile counts 
 
 ## Trimmed boards
 
-Any finite board can have single tiles removed by hand: **Trim board** under Generate Board (`app/js/trimBoard.js`). While it is on, a click on a tile removes it and a click on a dashed outline (a tile that is not on the board) brings it back; painting is paused, pan and zoom work as usual, and **Done** or **Esc** ends it. **Restore all** puts every tile back. Generating a new board from the form starts untrimmed; entering playtest ends trimming.
+Any finite board can have tiles removed by hand with the **Trim** tool of the tool column (scissors; key **T**; `app/js/trimBoard.js`). While it is on, a click or drag over tiles removes them and a click or drag over dashed outlines (tiles that are not on the board) brings them back: the stroke decides at its start whether it removes or restores, shows the tiles it will change in red or blue, and changes them all when the pointer goes up. Its settings panel has its own **Trim size** (1 to 7, like the brush size: a patch of tiles around the pointer; remembered per browser), **Restore all** and the number of tiles trimmed and added back. Painting is paused, pan and zoom work as usual; choosing any other tool, **T** again, or **Esc** ends it. Generating a new board from the form starts untrimmed; entering playtest ends trimming.
 
 | Setting | Meaning |
 |---|---|

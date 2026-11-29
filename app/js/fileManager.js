@@ -146,7 +146,11 @@ const FileManager = (() => {
     }
 
     function askNewProjectName() {
-        promptForText('Name your project', DEFAULT_NEW_NAME, (name) => registerNewProject(name), {
+        promptForText('Name your project', DEFAULT_NEW_NAME, (name) => {
+            registerNewProject(name);
+            // A blank new project: the Board Setup panel opens on its first section (setupSections.js).
+            window.dispatchEvent(new CustomEvent('pg:newproject'));
+        }, {
             confirmLabel: 'Create',
             cancelLabel: 'Back to home',
             required: true,

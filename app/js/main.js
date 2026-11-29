@@ -29,6 +29,7 @@ const Main = (() => {
     function initializeApp() {
         UI.init();
         BoardPicker.init();
+        TilePicker.init();
         Panels.init();
         const uiRefs = UI.getElements();
         UI.initializePaletteSelector(Config.DEFAULT_PALETTE_ID);
