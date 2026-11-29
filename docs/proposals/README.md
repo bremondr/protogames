@@ -5,6 +5,7 @@ A proposal describes a feature that is **not built yet** in enough detail to dec
 | Proposal | Issue | Status | Last verified |
 |---|---|---|---|
 | [playtest-secret-screens.md](playtest-secret-screens.md): phones as secret screens in playtest, peer to peer, no server | [#116](https://github.com/bremondr/protogames/issues/116) | Not built | 2026-10-26 |
+| [random-boards.md](random-boards.md): random map shapes (island, archipelago, lakes, hand-trim) and random tile shapes (Voronoi, jitter, territories) | none yet | Not built | 2026-11-29 |
 
 ## How a proposal is retired
 
