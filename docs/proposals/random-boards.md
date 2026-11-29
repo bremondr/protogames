@@ -83,7 +83,7 @@ A new tile shape, **Irregular**, next to hexagon, square and triangle.
 | `seed` | Shared with the random map shape |
 
 - Sites start on a pointy hex lattice covering the board's bounding box, one per future tile. They move by a seeded offset (no trigonometry: a rejection-sampled point in the unit disc), then get `relax` Lloyd steps. Cells are clipped to the box.
-- **Id = the site's lattice position**, `vor_<row>_<col>`. It stays the same whatever the irregularity, so changing the slider reshapes painted tiles without losing their paint.
+- **Id = the hexagon's id under `vor_`** (built that way; see the specification). It stays the same whatever the irregularity, so changing the slider reshapes painted tiles without losing their paint.
 - The board shape then keeps the cells whose **centroid** lies inside the outline: rectangle, circle, hexagon, country or random. The centre and orientation settings don't apply. A cell has at most 64 vertices, the project file limit (in practice 4 to 9).
 - Implementation: half-plane clipping of the box by the bisectors to the nearest sites, without a library. About 100 lines in `app/js/geometry/voronoi.js`, pure and testable in Node. Vertices from neighbouring cells agree within far less than the 0.05 px weld. Delaunator (a single ISC-licensed file) is the fallback if speed demands it; it would go in `app/lib/`, not `app/vendor/`, which is reserved for web-kit modules. Target: a board of 2,000 cells with 2 Lloyd steps in under 150 ms.
 - The neighbour count varies (3 to 9, average about 6). The gallery's explorer shows the range per setting. Line-tool paths still use `shortestPath` over the adjacency graph, so they still work.
