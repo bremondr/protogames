@@ -47,12 +47,12 @@ Index: [proposals/README.md](proposals/README.md).
 | Document | Purpose | Status | Last verified |
 |---|---|---|---|
 | [proposals/playtest-secret-screens.md](proposals/playtest-secret-screens.md) | Phones as secret screens in playtest, peer to peer (issue #116). | Not built | 2026-10-26 |
-| [proposals/random-boards.md](proposals/random-boards.md) | Random map shapes and random tile shapes (issue #166). | Not built | 2026-11-29 |
 
 ## Archive (`archive/`)
 
 | Document | Purpose | Status | Last verified |
 |---|---|---|---|
+| [archive/random-boards-proposal.md](archive/random-boards-proposal.md) | The proposal for random map shapes and tile shapes (issue #166), kept for its reasoning and the options not chosen. | Built; the real description is in [SPECIFICATION.md](SPECIFICATION.md) | 2026-11-29 |
 | [archive/original-prd.md](archive/original-prd.md) | The original product requirements document (November 2025). | Historical; the app has diverged. The current specification is [SPECIFICATION.md](SPECIFICATION.md) | 2026-10-26 (banner) |
 
 ## Where does a new document go?
