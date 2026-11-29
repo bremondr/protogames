@@ -2239,18 +2239,21 @@ kbd {
     display: none;
 }
 
-/* Random board: sliders with their value in the label, and the seed field beside its button */
-#randomFields .range-label {
+/* Random board and corner wobble: sliders with their value in the label, and the seed field beside its button */
+#randomFields .range-label,
+#boardJitterField .range-label {
     display: flex;
     justify-content: space-between;
 }
 
-#randomFields .range-label output {
+#randomFields .range-label output,
+#boardJitterField .range-label output {
     font-variant-numeric: tabular-nums;
     color: var(--color-muted);
 }
 
-#randomFields input[type="range"] {
+#randomFields input[type="range"],
+#boardJitterField input[type="range"] {
     width: 100%;
     accent-color: var(--color-accent);
 }

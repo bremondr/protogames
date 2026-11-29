@@ -23,7 +23,7 @@ const ShareLink = (() => {
     const PLAYER_LINK_VERSION = 4;
     const RADIAL_LINK_VERSION = 6;
     const RANDOM_LINK_VERSION = 7;
-    // Hand trimming (boardConfig.trimmed and restored) came with random boards; an older app would build the untrimmed board.
+    // Hand trimming (boardConfig.trimmed and restored) and jitter came with random boards; an older app would build another board.
     const TRIM_LINK_VERSION = 7;
     const MAX_TRIM_IDS = ProjectFormat.MAX_TRIM_IDS;
     // First project file format that has players and dice; links made before it get them from the migration.
@@ -132,7 +132,8 @@ const ShareLink = (() => {
         throw new Error(message);
     }
 
-    const hasTrim = (config) => Boolean(config && ((Array.isArray(config.trimmed) && config.trimmed.length) || (Array.isArray(config.restored) && config.restored.length)));
+    // Settings an older app would ignore and so build another board: hand trimming and jitter (link version 7).
+    const hasTrim = (config) => Boolean(config && ((Array.isArray(config.trimmed) && config.trimmed.length) || (Array.isArray(config.restored) && config.restored.length) || config.jitter > 0));
 
     /** The generator version a payload's board was made with: `g`, or generator 1 for a circle link that has none. */
     function generatorOf(data) {
@@ -154,6 +155,7 @@ const ShareLink = (() => {
             if (config[key] === undefined) continue;
             if (!Number.isInteger(config[key]) || config[key] < 1 || config[key] > limit(key)) fail(`The board ${key} in the link is out of range.`);
         }
+        if (config.jitter !== undefined && (!Number.isInteger(config.jitter) || config.jitter < 0 || config.jitter > 100)) fail('The board jitter in the link is out of range.');
         for (const key of ['trimmed', 'restored']) {
             if (config[key] === undefined) continue;
             const list = config[key];

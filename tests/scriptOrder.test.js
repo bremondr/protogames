@@ -48,6 +48,7 @@ const RULES = [
     ['utils.js', ['main.js'], 'Main takes Utils at start-up'],
     ['geometry/helpers.js', ['geometry/hex.js', 'geometry/triangle.js', 'geometry/square.js', 'geometry/radial.js', 'geometry.js', 'infinite.js'], 'the tile shapes destructure the helpers'],
     ['geometry/neighbors.js', ['geometry.js'], 'Geometry re-exports the neighbour functions'],
+    ['geometry/jitter.js', ['geometry.js'], 'Geometry re-exports applyJitter'],
     ['geometry.js', ['infinite.js', 'countryBoard.js', 'countryRegions.js'], 'they wrap Geometry.generateGrid'],
     ['state.js', ['infinite.js'], 'Infinite wraps the AppState setters'],
     ['viewMath.js', ['infinite.js'], 'Infinite wraps ViewMath.clampToBounds'],

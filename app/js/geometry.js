@@ -11,6 +11,7 @@
     const square = global.GeometrySquare;
     const radial = global.GeometryRadial;
     const random = global.GeometryRandom;
+    const jitter = global.GeometryJitter;
 
     function buildGrid(config, canvas, colorMap) {
         // A radial board has its own tiles; the tile shape setting does not apply to it.
@@ -33,7 +34,8 @@
      * and on config.generator (see Config.GENERATOR_VERSION); settings without one are built by the current generator.
      */
     function generateGrid(config, canvas, colorMap) {
-        return helpers.fitPolygonsToCanvas(applyTrim(buildGrid(config, canvas, colorMap), config), canvas);
+        // The wobble is decided on the whole board, before any tile is trimmed away, so trimming does not move corners.
+        return helpers.fitPolygonsToCanvas(applyTrim(jitter.applyJitter(buildGrid(config, canvas, colorMap), config), config), canvas);
     }
 
     /**
@@ -54,6 +56,7 @@
         GENERATOR_VERSION: Config.GENERATOR_VERSION,
         generateGrid,
         applyTrim,
+        applyJitter: jitter.applyJitter,
         isPointInPolygon: helpers.isPointInPolygon,
         findPolygonAtPoint: helpers.findPolygonAtPoint,
         buildAdjacency: neighbors.buildAdjacency,

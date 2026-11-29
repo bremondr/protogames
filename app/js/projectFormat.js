@@ -374,6 +374,13 @@ const ProjectFormat = (() => {
             }
             if (config.sectorsGrow !== undefined && typeof config.sectorsGrow !== 'boolean') fail('The board setting sectorsGrow is not true/false.');
         }
+        if (config.jitter !== undefined) {
+            if (!Number.isInteger(config.jitter) || config.jitter < 0 || config.jitter > 100) fail('The board setting jitter must be a whole number from 0 to 100.');
+            if (config.boardShape === 'infinite') fail('An infinite board cannot have jitter (boardConfig.jitter).');
+        }
+        if (config.seed !== undefined && config.boardShape !== 'random' && (!Number.isInteger(config.seed) || config.seed < 0 || config.seed > 999999)) {
+            fail('The board setting seed must be a whole number from 0 to 999999.');
+        }
         for (const key of ['trimmed', 'restored']) {
             if (config[key] === undefined) continue;
             const list = config[key];

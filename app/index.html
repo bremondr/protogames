@@ -248,6 +248,11 @@
                         </label>
                         <p class="field-hint rectangle-hint">The same number for both gives a square board.</p>
                     </div>
+                    <label class="field" id="boardJitterField">
+                        <span class="field-label range-label">Corner wobble <output id="boardJitterValue">0%</output></span>
+                        <input type="range" id="boardJitter" min="0" max="100" step="5" value="0" aria-describedby="boardJitterHint">
+                        <p class="field-hint" id="boardJitterHint">Nudges the corners so the board looks hand drawn. Applies straight away; paint is kept.</p>
+                    </label>
                     <button type="button" class="primary-button" data-action="generate-board">Generate Board</button>
                     <div class="field trim-board" id="trimBoardField">
                         <div class="trim-board-buttons">
@@ -764,6 +769,7 @@
     <script defer src="js/geometry/square.js"></script>
     <script defer src="js/geometry/radial.js"></script>
     <script defer src="js/geometry/random.js"></script>
+    <script defer src="js/geometry/jitter.js"></script>
     <script defer src="js/geometry/neighbors.js"></script>
     <script defer src="js/geometry.js"></script>
     <script defer src="js/renderer.js"></script>
@@ -793,6 +799,7 @@
     <script defer src="js/radialBoard.js"></script>
     <script defer src="js/randomBoard.js"></script>
     <script defer src="js/trimBoard.js"></script>
+    <script defer src="js/wobbleControl.js"></script>
     <script defer src="js/print.js"></script>
     <script defer src="js/exportDialog.js"></script>
     <script defer src="js/loadDialog.js"></script>

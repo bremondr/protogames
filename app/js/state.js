@@ -119,7 +119,7 @@ const AppState = (() => {
 
     /** Board settings that only some shapes use (the country, radial and random boards); kept when present, absent otherwise. */
     const SHAPE_SETTINGS = ['country', 'countryParts', 'countryBorders', 'countryMain', 'rings', 'sectors', 'hole', 'sectorsGrow',
-        'randomMap', 'seed', 'roughness', 'land', 'lakeMode', 'trimmed', 'restored'];
+        'randomMap', 'seed', 'roughness', 'land', 'lakeMode', 'trimmed', 'restored', 'jitter'];
 
     /**
      * Replaces the board configuration with one from a file or link. Only known settings are kept and
