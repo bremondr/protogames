@@ -1,6 +1,6 @@
 # Random map shapes and random tile shapes
 
-> **Status: proposal, not built.** No issue yet. Nothing in the app or in [../SPECIFICATION.md](../SPECIFICATION.md) implements it (checked 2026-11-29). An interactive gallery of every option below, with working generators, is at <https://claude.ai/artifact/QhUTgvN9C1MVnpvLa3Fyzy> (private, ask the maintainer for access). When it is built, move what exists into `SPECIFICATION.md` and archive or delete this file (see [README.md](README.md)).
+> **Status: proposal, not built.** Tracked by [#166](https://github.com/bremondr/protogames/issues/166) (phases #167 to #171). Nothing in the app or in [../SPECIFICATION.md](../SPECIFICATION.md) implements it (checked 2026-11-29). An interactive gallery of every option below, with working generators, is at <https://claude.ai/artifact/QhUTgvN9C1MVnpvLa3Fyzy> (private, ask the maintainer for access). When it is built, move what exists into `SPECIFICATION.md` and archive or delete this file (see [README.md](README.md)).
 
 ## Summary
 
@@ -42,6 +42,7 @@ A rectangle of the chosen tile shape, `width` tiles across and as many down, cut
 | `seed` | Whole number 0 to 999999. New boards and **New seed** pick one at random; it is shown and can be typed |
 | `roughness` | 0 to 1 (default 0.6): how ragged the coast is (noise frequency and strength) |
 | `land` | 0 to 1 (default 0.5): shifts the threshold, so more or less of the rectangle is land |
+| `lakeMode` | `"hole"` (default) or `"water"`, for `randomMap: "lakes"` only (see Decisions) |
 | `width` | Tiles across, like a rectangle (limits as for rectangles) |
 
 Generation, for each tile centre `(u, v)` normalised to −1…1:
@@ -91,9 +92,9 @@ A new tile shape, **Irregular**, next to hexagon, square and triangle.
 
 `boardConfig.territories`: 0 (off), 3, 6 or 10, the average number of tiles per territory. Applied last, after the map shape and trimming:
 
-1. Seeded round-robin growth. `K = n / avg` seed tiles; each territory in turn takes a random unclaimed neighbour, until every tile belongs to one. Tiles in unreached pieces start new territories.
+1. Seeded round-robin growth, from `territorySeed`. `K = n / avg` seed tiles; each territory in turn takes a random unclaimed neighbour, until every tile belongs to one. Tiles in unreached pieces start new territories.
 2. A territory enclosed by a single other territory is merged into it, so no space has a hole. The project file stores one ring per tile.
-3. Each territory becomes **one tile**: the union of its cells, traced from the edges that appear once. Collinear points are dropped (squares). Its id is `ter_<id of its seed tile>`.
+3. Each territory becomes **one tile**: the union of its cells, traced from the edges that appear once. Collinear points are dropped (squares). Its id is `ter_<id of its seed tile>`. It carries `innerEdges`, the cell edges inside it, which are drawn as faint lines (see Decisions).
 4. A territory with more than 64 vertices, which is possible with large Voronoi territories, is split at its longest axis and both halves are grown again. If that fails, the size step goes down.
 
 Because the territories replace the cells, painting, objects and playtest work on territories with no other change. Paint on a board where territories are switched on or off is **not** carried over (the ids differ). The UI warns, as it does when changing tile shape.
@@ -109,7 +110,7 @@ Because the territories replace the cells, painting, objects and playtest work o
 
 ## Format and versions
 
-- **Project format version 10.** New optional `boardConfig` fields: `seed`, `randomMap`, `roughness`, `land`, `trimmed`, `restored`, `jitter`, `irregularity`, `relax`, `territories`, plus `boardShape: "random"` and `gridType: "voronoi"`. The migration from v9 adds nothing; validation checks ranges and list lengths. An older app refuses the file as saved by a newer version, as usual.
+- **Project format version 10.** New optional `boardConfig` fields: `seed`, `randomMap`, `roughness`, `land`, `lakeMode`, `trimmed`, `restored`, `jitter`, `irregularity`, `relax`, `territories`, `territorySeed`, plus `boardShape: "random"` and `gridType: "voronoi"`. The migration from v9 adds nothing; validation checks ranges and list lengths. An older app refuses the file as saved by a newer version, as usual.
 - **Share link version 7** for any board that uses one of the new fields, so older apps refuse it with the existing message.
 - **Generator version:** not bumped. All new behaviour hangs off new settings, so existing settings produce the same tiles. Any later change to the random generators themselves is a new generator version, under the existing rule.
 - **The 20,000-tile limit** applies as everywhere. Estimate a random board from `width²`, a Voronoi board from its lattice size.
@@ -126,9 +127,9 @@ Because the territories replace the cells, painting, objects and playtest work o
 
 3a can ship before 1 if a quick visible win is wanted; it touches no format apart from one optional field.
 
-## Open questions
+## Decisions (2026-11-29)
 
-1. Should the **Random** board also offer the *Country* trick of choosing which pieces to keep (largest only, or all)? The archipelago setting covers most of it.
-2. Should lakes optionally be **water tiles** (painted with the palette's water) instead of holes? Holes are simpler and keep the board's area honest.
-3. Should territories get **visible inner cell lines** (faint), as in the gallery's explorer? They help count movement but cost an extra drawing pass and an export option.
-4. Is `seed` per board enough, or does each feature need its own seed? Then rerolling territories would not reshape the coast. Proposed: one seed, plus a **Reshuffle territories** button that bumps a separate `territorySeed`.
+1. **Lakes: holes or water, the designer chooses.** `lakeMode`: `"hole"` (default) cuts lakes out of the board; `"water"` keeps them as tiles painted with the palette's water colour (the swatch labelled Water, else the first blue-ish swatch; plain blank if the palette has none). Water lakes are ordinary painted tiles: repainting them is allowed and survives regeneration by id.
+2. **One seed, plus a separate territory seed.** `seed` decides the map and the tiles; `territorySeed` decides only the grouping. **New seed** changes both; **Reshuffle territories** changes only `territorySeed`, so the coast and the cells stay put.
+3. **Inner cell lines are always drawn inside territories**, thinner and fainter than territory borders, on screen and in PNG, SVG and print exports. A territory tile carries the cell edges inside it as `innerEdges` (regenerated from the settings, never saved in files or links).
+4. **Next step:** one tracking issue with one sub-issue per phase, built on its own branch.

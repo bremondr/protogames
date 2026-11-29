@@ -47,7 +47,7 @@ Index: [proposals/README.md](proposals/README.md).
 | Document | Purpose | Status | Last verified |
 |---|---|---|---|
 | [proposals/playtest-secret-screens.md](proposals/playtest-secret-screens.md) | Phones as secret screens in playtest, peer to peer (issue #116). | Not built | 2026-10-26 |
-| [proposals/random-boards.md](proposals/random-boards.md) | Random map shapes and random tile shapes (no issue yet). | Not built | 2026-11-29 |
+| [proposals/random-boards.md](proposals/random-boards.md) | Random map shapes and random tile shapes (issue #166). | Not built | 2026-11-29 |
 
 ## Archive (`archive/`)
 
