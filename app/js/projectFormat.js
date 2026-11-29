@@ -32,6 +32,9 @@ const ProjectFormat = (() => {
     const RANDOM_LIMITS = { seed: [0, 999999], roughness: [0, 100], land: [0, 100], width: [4, 80] };
     const RANDOM_MAPS = ['island', 'archipelago', 'lakes'];
     const LAKE_MODES = ['hole', 'water'];
+    // Hand trimming: boardConfig.trimmed (removed tile ids, any finite board) and restored (random boards only).
+    const MAX_TRIM_IDS = 5000;
+    const MAX_ID_LENGTH = 64;
     const ORIENTATIONS = ['pointy-top', 'flat-top', 'orthogonal', 'diagonal'];
     const TRIANGLE_ORIENTATIONS = ['point-up', 'point-down'];
     const MAX_BOARD_DIMENSION = 100; // share links read the same cap from here
@@ -371,6 +374,14 @@ const ProjectFormat = (() => {
             }
             if (config.sectorsGrow !== undefined && typeof config.sectorsGrow !== 'boolean') fail('The board setting sectorsGrow is not true/false.');
         }
+        for (const key of ['trimmed', 'restored']) {
+            if (config[key] === undefined) continue;
+            const list = config[key];
+            if (!Array.isArray(list) || list.length > MAX_TRIM_IDS) fail(`The board setting ${key} must be a list of at most ${MAX_TRIM_IDS} tile ids.`);
+            if (!list.every((id) => typeof id === 'string' && id.length > 0 && id.length <= MAX_ID_LENGTH)) fail(`The board setting ${key} has an invalid tile id.`);
+            if (key === 'trimmed' && config.boardShape === 'infinite') fail('An infinite board cannot be trimmed (boardConfig.trimmed).');
+            if (key === 'restored' && config.boardShape !== 'random') fail('Only a random board has restored tiles (boardConfig.restored).');
+        }
         if (config.boardShape === 'random') {
             for (const [key, [min, max]] of Object.entries(RANDOM_LIMITS)) {
                 if (!Number.isInteger(config[key]) || config[key] < min || config[key] > max) {
@@ -574,6 +585,7 @@ const ProjectFormat = (() => {
     return {
         CURRENT_VERSION,
         MAX_BOARD_DIMENSION,
+        MAX_TRIM_IDS,
         MAX_BOARD_SPAN,
         MIGRATIONS,
         ProjectFormatError,

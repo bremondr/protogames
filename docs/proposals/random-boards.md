@@ -62,7 +62,7 @@ A **Trim board** mode in the board settings: click or drag over tiles to remove 
 - Stored as `boardConfig.trimmed`: a sorted list of removed tile ids. On regeneration it is applied after the generator, so it survives window resizes, files and links. Ids that no longer exist are ignored.
 - A tile can only be added back if the generator makes it. For a random board that is any tile of its rectangle, so ghosts show the whole rectangle, and adding a tile is stored as `boardConfig.restored`, a list of ids. For other shapes, only previously removed tiles come back.
 - Share links carry the lists in `c`, ids dot-separated as the infinite `i` field does. Lists are capped at 5,000 ids. Over that, the Share dialog offers the project file, as it does for oversized boards.
-- Trimming is one undo step per stroke. Removing a painted tile drops its paint (undoable).
+- Built as click-to-toggle (no drag). The undo history stores colours only, so trimming is not an undo step; **Restore all** and clicking a dashed outline undo it instead (see the specification).
 
 ## Part 2: Random tile shapes (phase 3)
 

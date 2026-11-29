@@ -8,6 +8,7 @@
  *   land        0..100, how much of the rectangle is land (50 is the middle)
  *   lakeMode    'hole' (lakes are cut out of the board) or 'water' (lakes stay, painted with the palette's water)
  *   width       tiles across; the rows follow so that the rectangle is about as tall as it is wide
+ *   restored    optional list of rectangle tile ids the designer added back by hand (see the board's trim mode)
  *
  * Tiles keep the ids of the rectangle grid they are cut from (`hex_<row>_<col>`, `square_...`, `triangle_...`), like
  * the country board, so paint stays on the tiles that remain when a setting changes.
@@ -220,9 +221,10 @@
         const adjacency = global.GeometryNeighbors.buildAdjacency(grid);
         const kinds = classify(grid.map((p) => p.id), adjacency.neighbors, settings, gridType, orientation);
         const water = settings.lakeMode === 'water' && !colorMap ? waterColor() : null;
+        const restored = new Set(Array.isArray(config.restored) ? config.restored : []);
         const tiles = [];
         grid.forEach((p, i) => {
-            const kind = kinds[i];
+            const kind = kinds[i] === null && restored.has(p.id) ? 'land' : kinds[i];
             if (kind === 'land' || (kind === 'lake' && settings.lakeMode === 'water')) {
                 if (kind === 'lake' && water) p.color = water;
                 tiles.push(p);

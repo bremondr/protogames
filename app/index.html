@@ -249,6 +249,13 @@
                         <p class="field-hint rectangle-hint">The same number for both gives a square board.</p>
                     </div>
                     <button type="button" class="primary-button" data-action="generate-board">Generate Board</button>
+                    <div class="field trim-board" id="trimBoardField">
+                        <div class="trim-board-buttons">
+                            <button type="button" class="secondary-button" id="trimBoardToggle" aria-pressed="false" aria-describedby="trimBoardHint">Trim board</button>
+                            <button type="button" class="secondary-button hidden" id="trimBoardRestore">Restore all</button>
+                        </div>
+                        <p class="field-hint" id="trimBoardHint" role="status">Remove single tiles from the board by hand.</p>
+                    </div>
                 </form>
             </section>
 
@@ -785,6 +792,7 @@
     <script defer src="js/countryRegions.js"></script>
     <script defer src="js/radialBoard.js"></script>
     <script defer src="js/randomBoard.js"></script>
+    <script defer src="js/trimBoard.js"></script>
     <script defer src="js/print.js"></script>
     <script defer src="js/exportDialog.js"></script>
     <script defer src="js/loadDialog.js"></script>

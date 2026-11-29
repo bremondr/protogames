@@ -33,7 +33,19 @@
      * and on config.generator (see Config.GENERATOR_VERSION); settings without one are built by the current generator.
      */
     function generateGrid(config, canvas, colorMap) {
-        return helpers.fitPolygonsToCanvas(buildGrid(config, canvas, colorMap), canvas);
+        return helpers.fitPolygonsToCanvas(applyTrim(buildGrid(config, canvas, colorMap), config), canvas);
+    }
+
+    /**
+     * Leaves out the tiles the designer trimmed away by hand (boardConfig.trimmed, a list of tile ids; ids the board
+     * does not have are ignored). A board is never trimmed to nothing: if every tile is listed, none is removed.
+     */
+    function applyTrim(polygons, config) {
+        const list = config && Array.isArray(config.trimmed) ? config.trimmed : null;
+        if (!list || !list.length) return polygons;
+        const trimmed = new Set(list);
+        const kept = polygons.filter((p) => !trimmed.has(p.id));
+        return kept.length ? kept : polygons;
     }
 
     const neighbors = global.GeometryNeighbors;
@@ -41,6 +53,7 @@
     const Geometry = {
         GENERATOR_VERSION: Config.GENERATOR_VERSION,
         generateGrid,
+        applyTrim,
         isPointInPolygon: helpers.isPointInPolygon,
         findPolygonAtPoint: helpers.findPolygonAtPoint,
         buildAdjacency: neighbors.buildAdjacency,

@@ -23,6 +23,9 @@ const ShareLink = (() => {
     const PLAYER_LINK_VERSION = 4;
     const RADIAL_LINK_VERSION = 6;
     const RANDOM_LINK_VERSION = 7;
+    // Hand trimming (boardConfig.trimmed and restored) came with random boards; an older app would build the untrimmed board.
+    const TRIM_LINK_VERSION = 7;
+    const MAX_TRIM_IDS = ProjectFormat.MAX_TRIM_IDS;
     // First project file format that has players and dice; links made before it get them from the migration.
     const FORMAT_WITH_PLAYERS = 6;
     const SEATS = ['bottom', 'top', 'left', 'right'];
@@ -107,7 +110,7 @@ const ShareLink = (() => {
         const playerList = Array.isArray(players) ? players : [];
         const hasPlayers = playerList.length > 0 || starts.length > 0;
         return {
-            v: Math.max(LINK_VERSION_FOR_SHAPE[boardConfig && boardConfig.boardShape] || 1, hasPlayers ? PLAYER_LINK_VERSION : 1),
+            v: Math.max(LINK_VERSION_FOR_SHAPE[boardConfig && boardConfig.boardShape] || 1, hasPlayers ? PLAYER_LINK_VERSION : 1, hasTrim(boardConfig) ? TRIM_LINK_VERSION : 1),
             f: formatVersion,
             n: projectName || '',
             c: fullConfig ? boardConfig : fullConfig,
@@ -129,6 +132,8 @@ const ShareLink = (() => {
         throw new Error(message);
     }
 
+    const hasTrim = (config) => Boolean(config && ((Array.isArray(config.trimmed) && config.trimmed.length) || (Array.isArray(config.restored) && config.restored.length)));
+
     /** The generator version a payload's board was made with: `g`, or generator 1 for a circle link that has none. */
     function generatorOf(data) {
         if (data.g !== undefined) return data.g;
@@ -149,6 +154,13 @@ const ShareLink = (() => {
             if (config[key] === undefined) continue;
             if (!Number.isInteger(config[key]) || config[key] < 1 || config[key] > limit(key)) fail(`The board ${key} in the link is out of range.`);
         }
+        for (const key of ['trimmed', 'restored']) {
+            if (config[key] === undefined) continue;
+            const list = config[key];
+            if (!Array.isArray(list) || list.length > MAX_TRIM_IDS || !list.every((id) => typeof id === 'string' && id.length > 0 && id.length <= 64)) {
+                fail('The trimmed tiles in the link are not valid.');
+            }
+        }
         return config;
     }
 
@@ -166,6 +178,7 @@ const ShareLink = (() => {
             if (data.g > Config.GENERATOR_VERSION) fail('This link was made by a newer version of Protogames (a newer board generator).');
         }
         if ((data.pl !== undefined || data.sc !== undefined || data.s !== undefined) && data.v < PLAYER_LINK_VERSION) fail('Unrecognised link.');
+        if (hasTrim(data.c) && data.v < TRIM_LINK_VERSION) fail('Unrecognised link.');
     }
 
     /** Rough tile count of a board's settings, high enough never to undercount (the exact check follows the build). */

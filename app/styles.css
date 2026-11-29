@@ -3503,3 +3503,22 @@ kbd {
         display: none;
     }
 }
+
+/* Trim board: the mode button under Generate Board, and the canvas while trimming */
+.trim-board-buttons {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.trim-board-buttons button {
+    flex: 1;
+}
+
+.trim-board-buttons button[aria-pressed="true"] {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+}
+
+#gameCanvas.trimming {
+    cursor: crosshair;
+}
