@@ -21,7 +21,7 @@ const ProjectFormat = (() => {
     // The board generator this app builds new boards with (see Config.GENERATOR_VERSION and the specification).
     const GENERATOR_VERSION = Config.GENERATOR_VERSION;
 
-    const GRID_TYPES = ['hexagon', 'square', 'triangle'];
+    const GRID_TYPES = ['hexagon', 'square', 'triangle', 'voronoi'];
     const BOARD_CENTERS = ['tile', 'point'];
     const BOARD_SHAPES = ['hexagon', 'rectangle', 'triangle', 'circle', 'infinite', 'country', 'radial', 'random'];
     const COUNTRY_PARTS = ['main', 'nearby', 'all'];
@@ -32,6 +32,8 @@ const ProjectFormat = (() => {
     const RANDOM_LIMITS = { seed: [0, 999999], roughness: [0, 100], land: [0, 100], width: [4, 80] };
     const RANDOM_MAPS = ['island', 'archipelago', 'lakes'];
     const LAKE_MODES = ['hole', 'water'];
+    // Irregular tiles (js/geometry/voronoi.js has the same limits).
+    const VORONOI_LIMITS = { irregularity: [0, 100], relax: [0, 6] };
     // Hand trimming: boardConfig.trimmed (removed tile ids, any finite board) and restored (random boards only).
     const MAX_TRIM_IDS = 5000;
     const MAX_ID_LENGTH = 64;
@@ -373,6 +375,12 @@ const ProjectFormat = (() => {
                 }
             }
             if (config.sectorsGrow !== undefined && typeof config.sectorsGrow !== 'boolean') fail('The board setting sectorsGrow is not true/false.');
+        }
+        if (config.gridType === 'voronoi') {
+            if (config.boardShape === 'infinite') fail('An infinite board cannot have irregular (voronoi) tiles.');
+            for (const [key, [min, max]] of Object.entries(VORONOI_LIMITS)) {
+                if (!Number.isInteger(config[key]) || config[key] < min || config[key] > max) fail(`The irregular tile setting ${key} must be a whole number from ${min} to ${max}.`);
+            }
         }
         if (config.jitter !== undefined) {
             if (!Number.isInteger(config.jitter) || config.jitter < 0 || config.jitter > 100) fail('The board setting jitter must be a whole number from 0 to 100.');

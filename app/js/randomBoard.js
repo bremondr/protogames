@@ -6,6 +6,7 @@
  * that take the place of the size fields while the shape is chosen, and the New seed button.
  *
  * The settings live in boardConfig (randomMap, seed, roughness, land, lakeMode, width; height follows from width).
+ * The seed field (#seedField) is shared with irregular tiles.
  * The board centre does not apply. Triangles are cut from the plain triangle rectangle, so their orientation
  * setting does not apply either.
  *
@@ -59,6 +60,8 @@ const RandomBoard = (() => {
     function applyVisibility() {
         const random = isRandom();
         $('randomFields')?.classList.toggle('hidden', !random);
+        // The seed field serves irregular tiles too (voronoiBoard.js applies the same rule).
+        $('seedField')?.classList.toggle('hidden', !(random || document.querySelector('select[name="gridType"]')?.value === 'voronoi'));
         if (random) HIDDEN_FIELDS.forEach((id) => $(id)?.classList.add('hidden'));
         showValues();
     }

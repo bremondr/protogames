@@ -103,6 +103,7 @@
                             <option value="hexagon" selected>Hexagon</option>
                             <option value="square">Square</option>
                             <option value="triangle">Triangle</option>
+                            <option value="voronoi">Irregular</option>
                         </select>
                     </label>
                     <div class="field">
@@ -228,14 +229,25 @@
                             <span class="field-label range-label">Amount of land <output id="randomLandValue">50%</output></span>
                             <input type="range" id="randomLand" min="0" max="100" step="5" value="50" aria-label="Amount of land">
                         </label>
-                        <div class="field">
-                            <label class="field-label" for="randomSeed">Seed</label>
-                            <div class="random-seed-row">
-                                <input type="number" id="randomSeed" min="0" max="999999" step="1" value="1" aria-describedby="randomSeedHint">
-                                <button type="button" class="secondary-button" id="randomNewSeed">New seed</button>
-                            </div>
-                            <p class="field-hint" id="randomSeedHint">The same seed and settings always give the same board. New seed generates a fresh one.</p>
+                    </div>
+                    <div class="hidden" id="voronoiFields">
+                        <label class="field">
+                            <span class="field-label range-label">Irregularity <output id="voronoiIrregularityValue">60%</output></span>
+                            <input type="range" id="voronoiIrregularity" min="0" max="100" step="5" value="60" aria-label="Irregularity">
+                            <p class="field-hint">0 gives hexagons; more moves every tile's middle further from its place.</p>
+                        </label>
+                        <label class="field">
+                            <span class="field-label range-label">Even out sizes <output id="voronoiRelaxValue">2</output></span>
+                            <input type="range" id="voronoiRelax" min="0" max="6" step="1" value="2" aria-label="Even out tile sizes, in steps">
+                        </label>
+                    </div>
+                    <div class="field hidden" id="seedField">
+                        <label class="field-label" for="randomSeed">Seed</label>
+                        <div class="random-seed-row">
+                            <input type="number" id="randomSeed" min="0" max="999999" step="1" value="1" aria-describedby="randomSeedHint">
+                            <button type="button" class="secondary-button" id="randomNewSeed">New seed</button>
                         </div>
+                        <p class="field-hint" id="randomSeedHint">The same seed and settings always give the same board. New seed generates a fresh one.</p>
                     </div>
                     <div class="field dimension-fields" id="rectangularFields">
                         <label>
@@ -770,6 +782,7 @@
     <script defer src="js/geometry/radial.js"></script>
     <script defer src="js/geometry/random.js"></script>
     <script defer src="js/geometry/jitter.js"></script>
+    <script defer src="js/geometry/voronoi.js"></script>
     <script defer src="js/geometry/neighbors.js"></script>
     <script defer src="js/geometry.js"></script>
     <script defer src="js/renderer.js"></script>
@@ -798,6 +811,7 @@
     <script defer src="js/countryRegions.js"></script>
     <script defer src="js/radialBoard.js"></script>
     <script defer src="js/randomBoard.js"></script>
+    <script defer src="js/voronoiBoard.js"></script>
     <script defer src="js/trimBoard.js"></script>
     <script defer src="js/wobbleControl.js"></script>
     <script defer src="js/print.js"></script>

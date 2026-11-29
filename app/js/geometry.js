@@ -12,6 +12,7 @@
     const radial = global.GeometryRadial;
     const random = global.GeometryRandom;
     const jitter = global.GeometryJitter;
+    const voronoi = global.GeometryVoronoi;
 
     function buildGrid(config, canvas, colorMap) {
         // A radial board has its own tiles; the tile shape setting does not apply to it.
@@ -23,6 +24,8 @@
                 return tri.buildTriangleGrid(config, canvas, colorMap);
             case 'square':
                 return square.buildSquareGrid(config, canvas, colorMap);
+            case 'voronoi':
+                return voronoi.buildVoronoiGrid(config, canvas, colorMap, buildGrid);
             case 'hexagon':
             default:
                 return hex.buildHexGrid(config, canvas, colorMap);

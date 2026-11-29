@@ -49,6 +49,8 @@ const RULES = [
     ['geometry/helpers.js', ['geometry/hex.js', 'geometry/triangle.js', 'geometry/square.js', 'geometry/radial.js', 'geometry.js', 'infinite.js'], 'the tile shapes destructure the helpers'],
     ['geometry/neighbors.js', ['geometry.js'], 'Geometry re-exports the neighbour functions'],
     ['geometry/jitter.js', ['geometry.js'], 'Geometry re-exports applyJitter'],
+    ['geometry/voronoi.js', ['voronoiBoard.js'], 'VoronoiBoard reads its limits while it loads'],
+    ['geometry/random.js', ['voronoiBoard.js'], 'VoronoiBoard reads the seed limits while it loads'],
     ['geometry.js', ['infinite.js', 'countryBoard.js', 'countryRegions.js'], 'they wrap Geometry.generateGrid'],
     ['state.js', ['infinite.js'], 'Infinite wraps the AppState setters'],
     ['viewMath.js', ['infinite.js'], 'Infinite wraps ViewMath.clampToBounds'],

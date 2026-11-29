@@ -181,7 +181,10 @@
         const kinds = result.map((kind, i) => (keep.has(i) ? 'land' : kind === 'lake' ? 'lake' : null));
         // A lake is kept only inside the island: lake tiles the sea reaches (through other lake tiles) are sea too.
         const stack = [];
-        kinds.forEach((kind, i) => { if (kind === 'lake' && neighbors[i].length < maxNeighbors(gridType)) stack.push(i); });
+        // A lake on the rim of the rectangle touches the sea beyond it.
+        let lastRow = 0, lastCol = 0;
+        const rc = ids.map((id) => { const parts = id.split('_'); const r = Number(parts[1]), c = Number(parts[2]); lastRow = Math.max(lastRow, r); lastCol = Math.max(lastCol, c); return [r, c]; });
+        kinds.forEach((kind, i) => { const [r, c] = rc[i]; if (kind === 'lake' && (r === 0 || c === 0 || r === lastRow || c === lastCol)) stack.push(i); });
         kinds.forEach((kind, i) => { if (kind === null) for (const n of neighbors[i]) if (kinds[n] === 'lake') stack.push(n); });
         while (stack.length) {
             const i = stack.pop();
@@ -191,9 +194,6 @@
         }
         return kinds;
     }
-
-    /** Edge neighbours of a tile away from the rim of the rectangle. */
-    const maxNeighbors = (gridType) => (gridType === 'square' ? 4 : gridType === 'triangle' ? 3 : 6);
 
     /** The palette's water colour (the swatch labelled Water), or null when the palette has none. */
     function waterColor() {

@@ -24,6 +24,7 @@ const GEOMETRY_SCRIPTS = [
     'app/js/geometry/radial.js',
     'app/js/geometry/random.js',
     'app/js/geometry/jitter.js',
+    'app/js/geometry/voronoi.js',
     'app/js/geometry/neighbors.js',
     'app/js/geometry.js',
     'dev/geometry-checks.js'
