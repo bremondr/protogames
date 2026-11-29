@@ -143,6 +143,13 @@ const Exporter = (() => {
                 return `<path d="${outline(polygon)}" fill="${fillOf(colour)}" stroke="${grid ? stroke : flat}" stroke-width="1" />`;
             })
             .join('');
+        // Territory tiles: the cell edges inside them, fainter than the grid lines (only with grid lines on).
+        const innerLines = grid
+            ? polygons
+                .filter((polygon) => polygon.innerEdges && polygon.innerEdges.length)
+                .map((polygon) => `<path d="${polygon.innerEdges.map(([a, b]) => `M ${a.x.toFixed(2)} ${a.y.toFixed(2)} L ${b.x.toFixed(2)} ${b.y.toFixed(2)}`).join(' ')}" fill="none" stroke="${stroke}" stroke-opacity="${Config.INNER_EDGE_OPACITY}" stroke-width="0.6" />`)
+                .join('')
+            : '';
 
         // Single-tile pictures (a village, a volcano) lie over their tile, clipped to it, as on screen.
         let features = '';
@@ -211,7 +218,7 @@ const Exporter = (() => {
             borderLines = `<path d="${d}" fill="none" stroke="${Utils.escapeAttribute(borders.shadow)}" stroke-width="${borders.width + 2}" stroke-linecap="round"/>`
                 + `<path d="${d}" fill="none" stroke="${Utils.escapeAttribute(borders.color)}" stroke-width="${borders.width}" stroke-linecap="round"/>`;
         }
-        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${Utils.escapeAttribute(viewBox)}" width="${Utils.escapeAttribute(width)}" height="${Utils.escapeAttribute(height)}">${defs ? `<defs>${defs}</defs>` : ''}${backdrop}${paths}${features}${markers}${pictures}${borderLines}</svg>`;
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${Utils.escapeAttribute(viewBox)}" width="${Utils.escapeAttribute(width)}" height="${Utils.escapeAttribute(height)}">${defs ? `<defs>${defs}</defs>` : ''}${backdrop}${paths}${features}${innerLines}${markers}${pictures}${borderLines}</svg>`;
     }
 
     /** The SVG text of the current board for the chosen options, with its size; null when there is no board. */

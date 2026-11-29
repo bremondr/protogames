@@ -13,6 +13,7 @@
     const random = global.GeometryRandom;
     const jitter = global.GeometryJitter;
     const voronoi = global.GeometryVoronoi;
+    const territories = global.GeometryTerritories;
 
     function buildGrid(config, canvas, colorMap) {
         // A radial board has its own tiles; the tile shape setting does not apply to it.
@@ -37,8 +38,15 @@
      * and on config.generator (see Config.GENERATOR_VERSION); settings without one are built by the current generator.
      */
     function generateGrid(config, canvas, colorMap) {
-        // The wobble is decided on the whole board, before any tile is trimmed away, so trimming does not move corners.
-        return helpers.fitPolygonsToCanvas(applyTrim(jitter.applyJitter(buildGrid(config, canvas, colorMap), config), config), canvas);
+        return helpers.fitPolygonsToCanvas(finish(buildGrid(config, canvas, colorMap), config, colorMap), canvas);
+    }
+
+    /**
+     * What every finite board gets after its shape is built: the corner wobble (decided on the whole board, so trimming
+     * does not move corners), the hand trimming, then the grouping into territories (of the tiles that are left).
+     */
+    function finish(polygons, config, colorMap) {
+        return territories.applyTerritories(applyTrim(jitter.applyJitter(polygons, config), config), config, colorMap);
     }
 
     /**
@@ -60,6 +68,7 @@
         generateGrid,
         applyTrim,
         applyJitter: jitter.applyJitter,
+        finish,
         isPointInPolygon: helpers.isPointInPolygon,
         findPolygonAtPoint: helpers.findPolygonAtPoint,
         buildAdjacency: neighbors.buildAdjacency,

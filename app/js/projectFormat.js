@@ -382,6 +382,14 @@ const ProjectFormat = (() => {
                 if (!Number.isInteger(config[key]) || config[key] < min || config[key] > max) fail(`The irregular tile setting ${key} must be a whole number from ${min} to ${max}.`);
             }
         }
+        if (config.territories !== undefined) {
+            const n = config.territories;
+            if (!Number.isInteger(n) || n < 0 || n > 20 || n === 1) fail('The board setting territories must be 0 (off) or a whole number from 2 to 20.');
+            if (n && config.boardShape === 'infinite') fail('An infinite board cannot be grouped into territories.');
+        }
+        if (config.territorySeed !== undefined && (!Number.isInteger(config.territorySeed) || config.territorySeed < 0 || config.territorySeed > 999999)) {
+            fail('The board setting territorySeed must be a whole number from 0 to 999999.');
+        }
         if (config.jitter !== undefined) {
             if (!Number.isInteger(config.jitter) || config.jitter < 0 || config.jitter > 100) fail('The board setting jitter must be a whole number from 0 to 100.');
             if (config.boardShape === 'infinite') fail('An infinite board cannot have jitter (boardConfig.jitter).');

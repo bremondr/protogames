@@ -32,6 +32,9 @@ const Config = (() => {
     const DEFAULT_TILE_COLOR = '#ffffff';
     const DEFAULT_FILL = DEFAULT_TILE_COLOR;
     const GRID_STROKE = '#333741';
+    // Territory tiles (geometry/territories.js): their outline is drawn this much wider, their inner cell edges this faint.
+    const TERRITORY_OUTLINE_WIDTH = 2;
+    const INNER_EDGE_OPACITY = 0.3;
     const HOVER_OUTLINE = '#2f6fed';
     const AUTO_SAVE_KEY = 'protogames_autosave';
     const AUTO_SAVE_INTERVAL = 30000;
@@ -300,6 +303,8 @@ const Config = (() => {
         DEFAULT_FILL,
         DEFAULT_TILE_COLOR,
         GRID_STROKE,
+        TERRITORY_OUTLINE_WIDTH,
+        INNER_EDGE_OPACITY,
         HOVER_OUTLINE,
         AUTO_SAVE_KEY,
         AUTO_SAVE_INTERVAL,

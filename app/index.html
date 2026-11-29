@@ -265,6 +265,18 @@
                         <input type="range" id="boardJitter" min="0" max="100" step="5" value="0" aria-describedby="boardJitterHint">
                         <p class="field-hint" id="boardJitterHint">Nudges the corners so the board looks hand drawn. Applies straight away; paint is kept.</p>
                     </label>
+                    <div class="field" id="territoryField">
+                        <label class="field-label" for="territorySize">Group into territories</label>
+                        <select id="territorySize" aria-describedby="territoryHint">
+                            <option value="0" selected>Off</option>
+                            <option value="3">About 3 tiles each</option>
+                            <option value="6">About 6 tiles each</option>
+                            <option value="10">About 10 tiles each</option>
+                        </select>
+                        <p class="field-hint" id="territoryHint">Joins neighbouring tiles into larger spaces, like the regions of an area-control map. The tiles stay as faint lines inside.</p>
+                        <button type="button" class="secondary-button hidden" id="territoryReshuffle">Reshuffle territories</button>
+                        <input type="hidden" id="territorySeed" value="0">
+                    </div>
                     <button type="button" class="primary-button" data-action="generate-board">Generate Board</button>
                     <div class="field trim-board" id="trimBoardField">
                         <div class="trim-board-buttons">
@@ -783,6 +795,7 @@
     <script defer src="js/geometry/random.js"></script>
     <script defer src="js/geometry/jitter.js"></script>
     <script defer src="js/geometry/voronoi.js"></script>
+    <script defer src="js/geometry/territories.js"></script>
     <script defer src="js/geometry/neighbors.js"></script>
     <script defer src="js/geometry.js"></script>
     <script defer src="js/renderer.js"></script>
@@ -814,6 +827,7 @@
     <script defer src="js/voronoiBoard.js"></script>
     <script defer src="js/trimBoard.js"></script>
     <script defer src="js/wobbleControl.js"></script>
+    <script defer src="js/territoryControl.js"></script>
     <script defer src="js/print.js"></script>
     <script defer src="js/exportDialog.js"></script>
     <script defer src="js/loadDialog.js"></script>

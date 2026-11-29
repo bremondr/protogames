@@ -68,6 +68,8 @@
             polygon.vertices = polygon.vertices.map(map);
             polygon.center = map(polygon.center);
             polygon.bounds = boundsOf(polygon.vertices);
+            // Territory tiles carry the cell edges inside them (geometry/territories.js); they move with the corners.
+            if (polygon.innerEdges) polygon.innerEdges = polygon.innerEdges.map(([a, b]) => [map(a), map(b)]);
         }
         return polygons;
     }

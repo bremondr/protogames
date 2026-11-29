@@ -99,6 +99,7 @@ const Renderer = (() => {
         for (const polygon of polygons) {
             if (!inView(polygon)) continue;
             drawPolygon(ctx, polygon, scene.grid === false ? { stroke: polygon.color || Config.DEFAULT_FILL } : {}, view.scale);
+            if (scene.grid !== false && polygon.innerEdges) drawInnerEdges(ctx, polygon, view.scale);
             drawn++;
         }
 
@@ -285,10 +286,26 @@ const Renderer = (() => {
      * @param {Object} [options] - Override styles. tintOnly: draw only the overlay and the outline, over what is already there.
      * @param {number} [scale=1] - Current zoom, so line widths stay constant on screen.
      */
+    /** The cell edges inside a territory tile, as faint thin lines. */
+    function drawInnerEdges(ctx, polygon, scale) {
+        if (!polygon.innerEdges.length) return;
+        ctx.save();
+        ctx.beginPath();
+        for (const [a, b] of polygon.innerEdges) {
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+        }
+        ctx.globalAlpha = Config.INNER_EDGE_OPACITY;
+        ctx.strokeStyle = Config.GRID_STROKE;
+        ctx.lineWidth = 1 / scale;
+        ctx.stroke();
+        ctx.restore();
+    }
+
     function drawPolygon(ctx, polygon, options = {}, scale = 1) {
         const fill = options.fill || polygon.color || Config.DEFAULT_FILL;
         const stroke = options.stroke || Config.GRID_STROKE;
-        const lineWidth = (options.lineWidth || 1) / scale;
+        const lineWidth = (options.lineWidth || (polygon.type === 'territory' ? Config.TERRITORY_OUTLINE_WIDTH : 1)) / scale;
 
         ctx.beginPath();
         polygon.vertices.forEach((vertex, index) => {

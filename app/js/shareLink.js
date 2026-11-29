@@ -132,9 +132,9 @@ const ShareLink = (() => {
         throw new Error(message);
     }
 
-    // Settings an older app would not know and so build another board, or none: hand trimming, jitter and
-    // irregular tiles (link version 7).
-    const hasTrim = (config) => Boolean(config && ((Array.isArray(config.trimmed) && config.trimmed.length) || (Array.isArray(config.restored) && config.restored.length) || config.jitter > 0 || config.gridType === 'voronoi'));
+    // Settings an older app would not know and so build another board, or none: hand trimming, jitter, irregular
+    // tiles and territories (link version 7).
+    const hasTrim = (config) => Boolean(config && ((Array.isArray(config.trimmed) && config.trimmed.length) || (Array.isArray(config.restored) && config.restored.length) || config.jitter > 0 || config.gridType === 'voronoi' || config.territories > 0));
 
     /** The generator version a payload's board was made with: `g`, or generator 1 for a circle link that has none. */
     function generatorOf(data) {
