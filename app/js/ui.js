@@ -285,7 +285,8 @@ const UI = (() => {
         const showRadius = isCentral(boardShape);
         const showSize = boardShape === 'triangle';
         // Triangles point up or down: the whole triangle board, or the triangle a hexagon or circle board is built around.
-        const showTriangleOrientation = boardShape === 'triangle' || (showRadius && gridType === 'triangle' && center === 'tile');
+        // The tile shape picker (tilePicker.js) sets the triangle orientation, so its field stays hidden.
+        const showTriangleOrientation = false;
 
         elements.radiusField?.classList.toggle('hidden', !showRadius);
         elements.centerField?.classList.toggle('hidden', !showRadius);
@@ -319,8 +320,8 @@ const UI = (() => {
     }
 
     /**
-     * Shows the grid-orientation dropdown only for hexagon grids, keeping the
-     * controls minimal for other grid types.
+     * The orientation fields: the tile shape picker sets them, so the pointy/flat field shows only for triangles laid
+     * out as a hexagon around a point.
      */
     function applyGridTypeVisibility() {
         const gridType = elements.gridTypeSelect?.value || Config.DEFAULT_BOARD_CONFIG.gridType;
@@ -328,8 +329,9 @@ const UI = (() => {
         const center = elements.centerSelect?.value === 'point' ? 'point' : 'tile';
         // Hexagon tiles are pointy or flat; triangles around a point are laid out as a pointy or a flat hexagon
         // (the circle of triangles is not rotated by it, so it gets no control).
-        // Irregular tiles grow from a hexagon board, which is pointy or flat too.
-        const showOrientation = gridType === 'hexagon' || gridType === 'voronoi' || (gridType === 'triangle' && boardShape === 'hexagon' && center === 'point');
+        // The tile shape picker (tilePicker.js) sets pointy or flat hexagons. Only triangles laid out as a hexagon
+        // around a point still need the field: that hexagon can be pointy or flat.
+        const showOrientation = gridType === 'triangle' && boardShape === 'hexagon' && center === 'point';
         elements.orientationField?.classList.toggle('hidden', !showOrientation);
     }
 

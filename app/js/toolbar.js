@@ -1,7 +1,8 @@
 /**
  * PROTOGAMES TOOLBAR
  * --------------------------------------------------------------
- * Floating tool bar over the canvas (drawing tool, objects, eraser, undo/redo/clear)
+ * Floating tool bar over the canvas (drawing tool, objects, eraser, trim, undo/redo/clear; the Trim tool's own
+ * button and settings are run by trimBoard.js)
  * and the Themes panel (tile themes / item sets import). It mirrors AppState
  * into the DOM and routes clicks to Interactions / ThemeManager.
  */
@@ -130,6 +131,8 @@ const Toolbar = (() => {
     }
 
     function toolName() {
+        // The Trim tool (trimBoard.js) keeps its own state; while it is on, no painting tool is highlighted.
+        if (typeof TrimBoard !== 'undefined' && TrimBoard.isActive()) return 'trim';
         return ToolOps.activeTool(AppState.getState());
     }
 
@@ -142,6 +145,7 @@ const Toolbar = (() => {
         objOpen = obj;
         eraserOpen = Boolean(eraser);
         startOpen = Boolean(start);
+        if (anyPopoverOpen() && typeof TrimBoard !== 'undefined') TrimBoard.closePopover();
         sync();
         // The bar is a column and popovers open to its left: line each one up with its own tool.
         [[el.brushPop, el.brushChevron], [el.objPop, el.objGroup], [el.eraserPop, el.eraserGroup], [el.startPop, el.startGroup]].forEach(([popover, anchor]) => {
@@ -389,5 +393,5 @@ const Toolbar = (() => {
         sync();
     }
 
-    return { init, sync };
+    return { init, sync, closePopovers: () => setPopovers(false, false, false, false) };
 })();

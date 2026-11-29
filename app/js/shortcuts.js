@@ -30,6 +30,7 @@ const Shortcuts = (() => {
         { id: 'tool-select', group: 'Tools', label: 'Select (not available yet)', keys: ['v'], available: false },
         { id: 'tool-eraser', group: 'Tools', label: 'Toggle eraser', keys: ['e'] },
         { id: 'tool-start', group: 'Tools', label: 'Start markers on/off', keys: ['m'] },
+        { id: 'tool-trim', group: 'Tools', label: 'Trim tool on/off', keys: ['t'] },
         { id: 'brush-smaller', group: 'Tools', label: 'Smaller brush / eraser', keys: ['bracketleft'], repeat: true },
         { id: 'brush-larger', group: 'Tools', label: 'Larger brush / eraser', keys: ['bracketright'], repeat: true },
 
@@ -237,6 +238,7 @@ const Shortcuts = (() => {
         'tool-fill': () => Interactions.setDrawMode('fill'),
         'tool-line': () => Interactions.setDrawMode('line'),
         'tool-eraser': () => Interactions.toggleEraser(),
+        'tool-trim': () => { if (typeof TrimBoard !== 'undefined') TrimBoard.toggle(); },
         'brush-smaller': () => announceSize(Interactions.changeActiveSize(-1)),
         'brush-larger': () => announceSize(Interactions.changeActiveSize(1)),
         'swatch-next': () => Interactions.cycleSwatch(1),

@@ -60,11 +60,13 @@ test('an empty or invalid field uses the default and shows it', () => {
     assert.equal(form('boardHeight').value, String(defaults.height));
 });
 
-test('the orientation control is for hexagon tiles and hexagon boards of triangles, not for a circle of triangles', () => {
+test('the orientation field is only for hexagon boards of triangles around a point (the tile picker sets the rest)', () => {
     const { UI, form, byId } = fresh();
     const shown = () => { UI.applyGridTypeVisibility(); return !byId.orientationField.classList.has('hidden'); };
     form('gridType').value = 'hexagon';
-    assert.equal(shown(), true);
+    assert.equal(shown(), false, 'pointy or flat hexagons are entries of the tile picker');
+    form('gridType').value = 'voronoi';
+    assert.equal(shown(), false);
     form('gridType').value = 'triangle';
     form('boardCenter').value = 'point';
     form('boardOutline').value = 'hexagon';
