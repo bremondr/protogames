@@ -53,7 +53,8 @@ const RULES = [
     ['viewMath.js', ['infinite.js'], 'Infinite wraps ViewMath.clampToBounds'],
     ['renderer.js', ['countryRegions.js'], 'CountryRegions wraps Renderer.paint'],
     ['countryBoard.js', ['countryRegions.js'], 'CountryRegions builds on CountryBoard'],
-    ['geometry/radial.js', ['radialBoard.js'], 'RadialBoard reads its limits while it loads']
+    ['geometry/radial.js', ['radialBoard.js'], 'RadialBoard reads its limits while it loads'],
+    ['geometry/random.js', ['randomBoard.js'], 'RandomBoard reads its limits while it loads']
 ];
 
 test('the scripts are listed in an order where each module comes after the ones it is built from', () => {

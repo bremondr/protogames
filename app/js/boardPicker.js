@@ -21,7 +21,8 @@ const BoardPicker = (() => {
         { value: 'circle', name: 'Circle' },
         { value: 'infinite', name: 'Infinite canvas' },
         { value: 'country', name: 'Country' },
-        { value: 'radial', name: 'Radial' }
+        { value: 'radial', name: 'Radial' },
+        { value: 'random', name: 'Random' }
     ];
     const LAYER_CLASSES = ['bp-l0', 'bp-l1', 'bp-l2', 'bp-l3', 'bp-l4', 'bp-l5'];
     const PREVIEW_CANVAS = { width: 600, height: 700 };
@@ -44,6 +45,14 @@ const BoardPicker = (() => {
             };
         }
         const gridType = choice.tile || 'hexagon';
+        // A random board is drawn from one fixed seed, so its picture does not change every time the list opens.
+        if (shape === 'random') {
+            return {
+                gridType, orientation: choice.orientation === 'flat-top' ? 'flat-top' : 'pointy-top', boardShape: 'random',
+                radius: 3, size: 4, width: 14, height: 14, triangleOrientation: 'point-up', center: 'tile',
+                randomMap: 'island', seed: 4, roughness: 60, land: 55, lakeMode: 'hole'
+            };
+        }
         const center = isCentral(shape) && choice.center === 'point' ? 'point' : 'tile';
         // The saved radius counts layers from the first ring for hexagons and squares, as layers for triangles.
         const radius = gridType === 'triangle' ? PREVIEW_LAYERS : PREVIEW_LAYERS - 1;

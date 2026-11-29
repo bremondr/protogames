@@ -17,17 +17,21 @@
  * read live app config inside them.
  */
 const ProjectFormat = (() => {
-    const CURRENT_VERSION = 9;
+    const CURRENT_VERSION = 10;
     // The board generator this app builds new boards with (see Config.GENERATOR_VERSION and the specification).
     const GENERATOR_VERSION = Config.GENERATOR_VERSION;
 
     const GRID_TYPES = ['hexagon', 'square', 'triangle'];
     const BOARD_CENTERS = ['tile', 'point'];
-    const BOARD_SHAPES = ['hexagon', 'rectangle', 'triangle', 'circle', 'infinite', 'country', 'radial'];
+    const BOARD_SHAPES = ['hexagon', 'rectangle', 'triangle', 'circle', 'infinite', 'country', 'radial', 'random'];
     const COUNTRY_PARTS = ['main', 'nearby', 'all'];
     const MAX_COUNTRY_NAME = 100;
     // Radial boards (js/geometry/radial.js has the same limits and clamps to them when it builds).
     const RADIAL_LIMITS = { rings: [1, 24], sectors: [3, 48], hole: [0, 4] };
+    // Random boards (js/geometry/random.js has the same limits and clamps to them when it builds).
+    const RANDOM_LIMITS = { seed: [0, 999999], roughness: [0, 100], land: [0, 100], width: [4, 80] };
+    const RANDOM_MAPS = ['island', 'archipelago', 'lakes'];
+    const LAKE_MODES = ['hole', 'water'];
     const ORIENTATIONS = ['pointy-top', 'flat-top', 'orthogonal', 'diagonal'];
     const TRIANGLE_ORIENTATIONS = ['point-up', 'point-down'];
     const MAX_BOARD_DIMENSION = 100; // share links read the same cap from here
@@ -265,6 +269,17 @@ const ProjectFormat = (() => {
         return next;
     }
 
+    /**
+     * v9 -> v10: the board shape "random" was added (boardConfig.randomMap, seed, roughness, land, lakeMode). Nothing in
+     * an existing project changes; the bump makes an older app say "saved by a newer version" instead of
+     * "unknown board shape" when it meets a random board.
+     */
+    function migrateV9toV10(project) {
+        const next = clone(project);
+        next.version = 10;
+        return next;
+    }
+
     /** MIGRATIONS[n] upgrades a version-n project to version n + 1. */
     const MIGRATIONS = {
         0: migrateV0toV1,
@@ -275,7 +290,8 @@ const ProjectFormat = (() => {
         5: migrateV5toV6,
         6: migrateV6toV7,
         7: migrateV7toV8,
-        8: migrateV8toV9
+        8: migrateV8toV9,
+        9: migrateV9toV10
     };
 
     /**
@@ -354,6 +370,17 @@ const ProjectFormat = (() => {
                 }
             }
             if (config.sectorsGrow !== undefined && typeof config.sectorsGrow !== 'boolean') fail('The board setting sectorsGrow is not true/false.');
+        }
+        if (config.boardShape === 'random') {
+            for (const [key, [min, max]] of Object.entries(RANDOM_LIMITS)) {
+                if (!Number.isInteger(config[key]) || config[key] < min || config[key] > max) {
+                    fail(`The random board setting ${key} must be a whole number from ${min} to ${max}.`);
+                }
+            }
+            if (!RANDOM_MAPS.includes(config.randomMap)) fail(`The random board has an unknown map (${JSON.stringify(config.randomMap)}).`);
+            if (config.lakeMode !== undefined && !LAKE_MODES.includes(config.lakeMode)) {
+                fail(`The random board has an unknown lakes setting (${JSON.stringify(config.lakeMode)}).`);
+            }
         }
         if (config.boardShape === 'country') {
             if (typeof config.country !== 'string' || !config.country.trim() || config.country.length > MAX_COUNTRY_NAME) {

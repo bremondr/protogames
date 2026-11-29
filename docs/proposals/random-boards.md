@@ -1,6 +1,6 @@
 # Random map shapes and random tile shapes
 
-> **Status: proposal, not built.** Tracked by [#166](https://github.com/bremondr/protogames/issues/166) (phases #167 to #171). Nothing in the app or in [../SPECIFICATION.md](../SPECIFICATION.md) implements it (checked 2026-11-29). An interactive gallery of every option below, with working generators, is at <https://claude.ai/artifact/QhUTgvN9C1MVnpvLa3Fyzy> (private, ask the maintainer for access). When it is built, move what exists into `SPECIFICATION.md` and archive or delete this file (see [README.md](README.md)).
+> **Status: proposal, being built.** Tracked by [#166](https://github.com/bremondr/protogames/issues/166) (phases #167 to #171), on the branch `claude/random-boards`. Phase 1 (board shape `random`) is described for real in [../SPECIFICATION.md](../SPECIFICATION.md#random-boards); where the two differ, the specification wins (settings are whole numbers 0 to 100, `width` is 4 to 80). Nothing in the app or in [../SPECIFICATION.md](../SPECIFICATION.md) implements it (checked 2026-11-29). An interactive gallery of every option below, with working generators, is at <https://claude.ai/artifact/QhUTgvN9C1MVnpvLa3Fyzy> (private, ask the maintainer for access). When it is built, move what exists into `SPECIFICATION.md` and archive or delete this file (see [README.md](README.md)).
 
 ## Summary
 

@@ -10,10 +10,13 @@
     const tri = global.GeometryTriangle;
     const square = global.GeometrySquare;
     const radial = global.GeometryRadial;
+    const random = global.GeometryRandom;
 
     function buildGrid(config, canvas, colorMap) {
         // A radial board has its own tiles; the tile shape setting does not apply to it.
         if (config.boardShape === 'radial') return radial.buildRadialGrid(config, canvas, colorMap);
+        // A random board is a rectangle of the chosen tile shape cut to a generated outline.
+        if (config.boardShape === 'random') return random.buildRandomGrid(config, canvas, colorMap, buildGrid);
         switch (config.gridType) {
             case 'triangle':
                 return tri.buildTriangleGrid(config, canvas, colorMap);

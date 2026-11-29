@@ -2226,15 +2226,43 @@ kbd {
 
 /* Country board: the settings that replace the width and height fields */
 #countryFields,
-#radialFields {
+#radialFields,
+#randomFields {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
 }
 
 #countryFields.hidden,
-#radialFields.hidden {
+#radialFields.hidden,
+#randomFields.hidden {
     display: none;
+}
+
+/* Random board: sliders with their value in the label, and the seed field beside its button */
+#randomFields .range-label {
+    display: flex;
+    justify-content: space-between;
+}
+
+#randomFields .range-label output {
+    font-variant-numeric: tabular-nums;
+    color: var(--color-muted);
+}
+
+#randomFields input[type="range"] {
+    width: 100%;
+    accent-color: var(--color-accent);
+}
+
+.random-seed-row {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.random-seed-row input {
+    flex: 1;
+    min-width: 0;
 }
 
 /* The country name is a text box with a list of suggestions; it looks like the number boxes around it. */
