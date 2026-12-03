@@ -344,7 +344,7 @@ const Toolbar = (() => {
         if (!input.files || !input.files.length) return;
         try {
             const r = await ThemeManager.importFiles(kind, input.files);
-            if (r) UI.showNotification(`Imported "${r.name}" (${r.count}${kind === 'tiles' ? ' tiles' : ' items'})${r.saved ? '' : ' — too large to keep after reload'}`);
+            if (r) UI.showNotification(`Imported "${r.name}" (${r.count}${kind === 'tiles' ? ' tiles' : ' items'})${r.saved ? '' : ' — too large to keep after reload'}${ThemeManager.lostNote(r.lost)}`);
         } catch (err) {
             UI.showNotification('Import failed: ' + err.message);
         }
