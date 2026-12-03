@@ -204,7 +204,9 @@ const BoardPicker = (() => {
         if (!host || !select) return;
         const choice = choiceNow();
         const current = SHAPES.find((s) => s.value === select.value) || SHAPES[0];
-        trigger.innerHTML = `<span class="bp-trigger-picture">${markupFor(current.value, choice)}</span><span class="bp-trigger-name">${current.name}</span><span class="bp-caret" aria-hidden="true"></span>`;
+        // Only the picture (numbers and fixed class names) goes in as markup; names always go in as text.
+        trigger.innerHTML = `<span class="bp-trigger-picture">${markupFor(current.value, choice)}</span><span class="bp-trigger-name"></span><span class="bp-caret" aria-hidden="true"></span>`;
+        trigger.querySelector('.bp-trigger-name').textContent = current.name;
         list.textContent = '';
         SHAPES.forEach((shape, i) => {
             const option = optionOf(shape.value);
@@ -217,7 +219,8 @@ const BoardPicker = (() => {
                 li.setAttribute('aria-disabled', 'true');
                 li.title = 'Square tiles cannot fill a hexagon.';
             }
-            li.innerHTML = `${markupFor(shape.value, choice)}<span class="bp-option-name">${shape.name}</span>`;
+            li.innerHTML = `${markupFor(shape.value, choice)}<span class="bp-option-name"></span>`;
+            li.querySelector('.bp-option-name').textContent = shape.name;
             li.addEventListener('click', () => choose(shape.value));
             li.addEventListener('pointermove', () => { if (!option?.disabled && activeIndex !== i) { activeIndex = i; highlight(); } });
             list.appendChild(li);
