@@ -65,7 +65,7 @@
 | A3-L23 | Print: the 16 MP cap lowers A1/A0 sheets to ~147/~104 dpi in every browser | BUG-L26 | Moved to #133 |
 | A3-L24 | The bot comments a preview link that is a 404 for a PR over the 20-preview cap, one skipped as unbuildable, or one still on the old layout (now more likely) | BUG-L27, N4-1 | Fixed (#126, 2026-10-26) |
 | A3-L25 | `preview:pr-N:` storage keys of closed PRs are never cleaned and share production's quota | BUG-L28 | Moved to #134 |
-| A3-L26 | Remote theme image URLs are fetched on every start (IP and origin leak); CSP allows any https image | BUG-L29 | In progress (#PR) |
+| A3-L26 | Remote theme image URLs are fetched on every start (IP and origin leak); CSP allows any https image | BUG-L29 | In progress (#176) |
 | A3-L27 | A PR head that lacks `app/js` and images is published as a blank page (48 unresolved references in a test build) | BUG-L30 | Fixed (#126, 2026-10-26) |
 | A3-L28 | Documentation residuals: README Tab claim, project tree, `square` shape listed, `TILE_GENERATION_EXPLANATION.md` stale again after #113 (documents 6/24/60, measured 6/24/54), `SPECIFICATION.md` orientation values | BUG-L31, N5-4, N5-5 | Fixed (#126, 2026-10-26) |
 | A3-L29 | A project deleted on the home page while open in the editor is recreated by the next save | N1-4 | Fixed (#126, 2026-10-26) |
