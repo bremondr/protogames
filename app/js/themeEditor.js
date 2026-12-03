@@ -299,7 +299,7 @@ const ThemeEditor = (() => {
         el.save.textContent = 'Saving…';
         try {
             const r = await ThemeManager.saveTheme(mine.kind, data, mine.id);
-            UI.showNotification((mine.id ? 'Updated "' : 'Created "') + name + '"' + (r && r.saved === false ? ' — too large to keep after reload' : ''));
+            UI.showNotification((mine.id ? 'Updated "' : 'Created "') + name + '"' + (r && r.saved === false ? ' — too large to keep after reload' : '') + ThemeManager.lostNote(r && r.lost));
             mine.saving = false;
             if (editor === mine) finish();
         } catch (err) {

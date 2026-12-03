@@ -31,7 +31,7 @@ function fresh(saveTheme) {
         Config: { getAllPalettes: () => [], getPaletteById: () => null },
         Objects: { themes: () => [], list: () => [] },
         Textures: { dataUrlFor: () => null },
-        ThemeManager: { get: () => null, saveTheme }
+        ThemeManager: { get: () => null, saveTheme, lostNote: () => '' }
     });
     const ThemeEditor = app.run('ThemeEditor');
     ThemeEditor.init();

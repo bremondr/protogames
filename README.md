@@ -87,7 +87,7 @@ The **Themes** panel in the sidebar has two groups, **Tile themes** (a colour pa
 { "type": "protogames-tile-theme", "name": "My Tile Theme", "tiles": [ { "label": "Bog", "hex": "#4b5d3a", "image": null } ] }
 { "type": "protogames-item-set", "name": "My Item Set", "items": [ { "label": "Outpost", "image": "https://example.com/outpost.png" } ] }
 ```
-`image` is a web address or a `data:` URL. Imported themes are kept per browser (`localStorage`).
+`image` is a web address or a `data:` URL. A web address is fetched once, at import, and the picture is kept with the theme, so its server must allow cross-origin use (CORS). Imported themes are kept per browser (`localStorage`).
 
 ## Deployment and previews
 `main` is published as the production site at `https://protogames.eu/` (landing page at the root, the editor at `/app/`); every open pull request from this repository (at most 20) is published as a preview under `/preview/pr-<number>/` (editor at `/preview/pr-<number>/app/`), with its own saved data and a badge, and the link is commented on the pull request. Production loads one third-party script, anonymous page-view analytics; previews and the landing page do not. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).

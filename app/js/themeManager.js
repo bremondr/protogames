@@ -10,16 +10,23 @@
  * Item set JSON:
  *   { "type": "protogames-item-set", "name": "Sci-fi",
  *     "items": [ { "label": "Outpost", "image": "data:image/png;base64,… | https://…" } ] }
+ *
+ * A picture given as a web address is fetched once, when the theme is imported (or, for a theme stored by an older
+ * version, at the next start), and kept as a data: URL. The theme author's server is not contacted again.
  */
 const ThemeManager = (() => {
     const KEY = 'protogames_custom_themes';
     // A remote texture that has not arrived after this long is given up on (the tile keeps its flat colour).
     const IMAGE_TIMEOUT_MS = 5000;
+    // A picture fetched from a web address is kept at most this many pixels on its long side: the app draws
+    // textures at 128 px and objects at 256 px, so nothing visible is lost and the stored theme stays small.
+    const KEPT_IMAGE_MAX = 256;
     let imageTimeoutMs = IMAGE_TIMEOUT_MS;
     let store = { tiles: [], items: [] };
 
     const slug = (s) => String(s || 'theme').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'theme';
     const uid = (base, taken) => { let id = base, n = 2; while (taken.has(id)) id = `${base}-${n++}`; return id; };
+    const isRemote = (src) => !/^(data|blob):/i.test(String(src));
     const labelFromFile = (name) => name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 
     function readFile(file, as) {
@@ -35,12 +42,48 @@ const ThemeManager = (() => {
             const i = new Image();
             i.crossOrigin = 'anonymous';
             // Only addresses on the network can hang; a file the person just chose is local.
-            const remote = !/^(data|blob):/i.test(String(src));
+            const remote = isRemote(src);
             const timer = remote ? setTimeout(() => { i.onload = i.onerror = null; i.src = ''; rej(new Error('The image took too long to load')); }, imageTimeoutMs) : null;
             i.onload = () => { clearTimeout(timer); res(i); };
             i.onerror = () => { clearTimeout(timer); rej(new Error('Could not load image')); };
             i.src = src;
         });
+    }
+    /**
+     * A picture as it is kept with a theme: a data: URL is kept as it is; a web address is fetched now and turned
+     * into a data: URL (at most KEPT_IMAGE_MAX px). Rejects when the address cannot be loaded, times out, or its
+     * server does not allow cross-origin use (CORS), which the browser needs before the app may read the picture.
+     */
+    async function keepImage(src) {
+        if (!src || !isRemote(src)) return src || null;
+        const img = await loadImage(src);
+        const k = Math.min(1, KEPT_IMAGE_MAX / Math.max(img.width, img.height, 1));
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.width * k));
+        c.height = Math.max(1, Math.round(img.height * k));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        return c.toDataURL('image/png');
+    }
+    /** keepImage for every entry (side by side); an entry whose picture cannot be kept loses it. Returns how many did. */
+    async function keepImages(entries) {
+        let lost = 0;
+        await Promise.all(entries.filter((e) => e && e.image && isRemote(e.image)).map(async (e) => {
+            try { e.image = await keepImage(e.image); } catch (err) { e.image = null; lost++; }
+        }));
+        return lost;
+    }
+    /**
+     * Themes stored by a version that kept web addresses: fetch each one a last time and keep the picture, or drop
+     * the address, so it is not fetched on every start. Offline, nothing is tried (and nothing dropped) until a later start.
+     */
+    async function keepStoredImages() {
+        const entries = [...store.tiles.flatMap((t) => t.tiles), ...store.items.flatMap((set) => set.items || [])];
+        if (!entries.some((e) => e && e.image && isRemote(e.image))) return;
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+        const lost = await keepImages(entries);
+        store.items.forEach((set) => { if (Array.isArray(set.items)) set.items = set.items.filter((it) => it && it.image); });
+        persist();
+        if (lost) UI?.showNotification(`${lost === 1 ? '1 theme picture' : `${lost} theme pictures`} given as a web address could not be fetched and ${lost === 1 ? 'was' : 'were'} removed; those tiles keep their flat colour.`);
     }
     function averageHex(img) {
         const c = document.createElement('canvas'); c.width = 16; c.height = 16;
@@ -144,6 +187,7 @@ const ThemeManager = (() => {
             UI.renderColorPalette(s.currentPaletteId, s.currentColor);
         }
         emit();
+        await keepStoredImages();
         const jobs = [
             ...store.tiles.map((t) => loadTextures(t, refreshView)),
             ...store.items.map((set) => loadItems(set).then(refreshView))
@@ -210,6 +254,7 @@ const ThemeManager = (() => {
         const list = kind === 'tiles' ? store.tiles : store.items;
         const idx = list.findIndex((x) => x.id === replaceId);
         if (idx < 0) return addParsed(kind, data);
+        const lost = await keepImages(kind === 'tiles' ? data.tiles : data.items);
         detach(kind, replaceId);
         let recolored = 0;
         if (kind === 'tiles') {
@@ -239,7 +284,7 @@ const ThemeManager = (() => {
         if (recolored) { AppState.markDirty(); FileManager.autoSaveToLocalStorage(true); }
         const saved = persist();
         emit();
-        return { name: data.name, count: (data.tiles || data.items).length, saved };
+        return { name: data.name, count: (data.tiles || data.items).length, saved, lost };
     }
 
     function get(kind, id) {
@@ -248,6 +293,7 @@ const ThemeManager = (() => {
     }
 
     async function addParsed(kind, parsed) {
+        const lost = await keepImages(kind === 'tiles' ? parsed.tiles : parsed.items);
         if (kind === 'tiles') {
             const ids = new Set(Config.COLOR_PALETTES.map((p) => p.id));
             const used = usedHexes();
@@ -268,7 +314,7 @@ const ThemeManager = (() => {
         }
         const saved = persist();
         emit();
-        return { name: parsed.name, count: (parsed.tiles || parsed.items).length, saved };
+        return { name: parsed.name, count: (parsed.tiles || parsed.items).length, saved, lost };
     }
 
     function remove(kind, id) {
@@ -326,5 +372,11 @@ const ThemeManager = (() => {
         UI?.showNotification(`Exported "${data.name}"`);
     }
 
-    return { init, importFiles, saveTheme, get, remove, list, downloadTemplate, exportTheme };
+    /** The end of an import or save message when some web-address pictures could not be fetched ('' when none). */
+    function lostNote(lost) {
+        if (!lost) return '';
+        return `. ${lost === 1 ? '1 picture' : `${lost} pictures`} from a web address could not be fetched and ${lost === 1 ? 'was' : 'were'} left out (the server must allow cross-origin use)`;
+    }
+
+    return { init, importFiles, lostNote, saveTheme, get, remove, list, downloadTemplate, exportTheme };
 })();
