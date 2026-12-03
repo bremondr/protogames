@@ -3,9 +3,10 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { pathToFileURL } = require('node:url');
 const { ROOT, loadApp } = require('./support/load');
 
-const load = () => import(path.join(ROOT, 'tools/format-release.mjs'));
+const load = () => import(pathToFileURL(path.join(ROOT, 'tools/format-release.mjs')).href);
 
 test('the release version is the one the app writes, and its notes come from the spec history', async () => {
     const { build } = await load();
