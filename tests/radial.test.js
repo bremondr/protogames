@@ -138,7 +138,7 @@ function radialProject(extra = {}) {
 
 test('a radial board is a current project file: it validates and survives parse unchanged', () => {
     const project = radialProject();
-    assert.equal(project.version, 9);
+    assert.equal(project.version, PF.CURRENT_VERSION);
     assert.doesNotThrow(() => PF.validate(project));
     const loaded = plain(PF.parse(JSON.stringify(project)));
     assert.equal(loaded.appState.boardConfig.boardShape, 'radial');
@@ -170,7 +170,7 @@ test('a link of a radial board is version 6, so older apps say "newer version", 
     const { appState } = project;
     const data = plain(ShareLink.pack({ projectName: 'rings', boardConfig: appState.boardConfig, paletteId: appState.currentPaletteId, polygons: appState.polygons, formatVersion: PF.CURRENT_VERSION }));
     assert.equal(data.v, 6);
-    assert.equal(ShareLink.LINK_VERSION, 6);
+    assert.equal(ShareLink.LINK_VERSION, 7);
     const blank = full.context.Geometry.generateGrid(radial(), CANVAS, null);
     const opened = plain(ShareLink.unpack(data, blank));
     assert.equal(opened.appState.polygons[3].color, '#1976d2');

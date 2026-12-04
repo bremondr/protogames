@@ -244,7 +244,8 @@ const CountryBoard = (() => {
     }
 
     const originalGenerate = Geometry.generateGrid;
-    const rectConfig = (config, w, h) => ({ ...config, boardShape: 'rectangle', width: w, height: h });
+    // Without the hand trimming, the wobble and the territories: the rectangle must stay whole and regular for the measurements; trimming applies to the result.
+    const rectConfig = (config, w, h) => ({ ...config, boardShape: 'rectangle', width: w, height: h, trimmed: undefined, jitter: undefined, territories: undefined });
 
     /** Rows needed so the rectangle has the country's proportions. */
     function rowsFor(config, canvas, across, shape) {
@@ -313,7 +314,7 @@ const CountryBoard = (() => {
                 if (owner) owners.set(p.id, owner);
             });
         }
-        return GeometryHelpers.fitPolygonsToCanvas(tiles.length ? tiles : grid, canvas);
+        return GeometryHelpers.fitPolygonsToCanvas(Geometry.finish(tiles.length ? tiles : grid, config, colorMap), canvas);
     }
 
     Geometry.generateGrid = function (config, canvas, colorMap) {
