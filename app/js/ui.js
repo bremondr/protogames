@@ -328,21 +328,25 @@ const UI = (() => {
         const center = elements.centerSelect?.value === 'point' ? 'point' : 'tile';
         // Hexagon tiles are pointy or flat; triangles around a point are laid out as a pointy or a flat hexagon
         // (the circle of triangles is not rotated by it, so it gets no control).
-        const showOrientation = gridType === 'hexagon' || (gridType === 'triangle' && boardShape === 'hexagon' && center === 'point');
+        // Irregular tiles grow from a hexagon board, which is pointy or flat too.
+        const showOrientation = gridType === 'hexagon' || gridType === 'voronoi' || (gridType === 'triangle' && boardShape === 'hexagon' && center === 'point');
         elements.orientationField?.classList.toggle('hidden', !showOrientation);
     }
 
     /**
-     * Square tiles cannot fill a hexagon outline, so the hexagon board shape is switched off for them (and a board that
+     * Square tiles cannot fill a hexagon outline, so the hexagon board shape is switched off for them, and irregular tiles
+     * have no infinite board (and a board that
      * had it falls back to a rectangle) instead of taking the tile shape away.
      */
     function applyGridTypeRestrictions() {
         const gridType = elements.gridTypeSelect?.value || Config.DEFAULT_BOARD_CONFIG.gridType;
         const options = Array.from(elements.boardShapeSelect?.options || []);
+        // Irregular tiles need a board with an end: there is no infinite field of them.
+        const disabledFor = (value) => (gridType === 'square' && value === 'hexagon') || (gridType === 'voronoi' && value === 'infinite');
         options.forEach((option) => {
-            option.disabled = gridType === 'square' && option.value === 'hexagon';
+            option.disabled = disabledFor(option.value);
         });
-        if (gridType === 'square' && elements.boardShapeSelect?.value === 'hexagon') {
+        if (disabledFor(elements.boardShapeSelect?.value)) {
             elements.boardShapeSelect.value = 'rectangle';
             applyBoardShapeVisibility();
         }

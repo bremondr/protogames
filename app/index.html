@@ -104,6 +104,7 @@
                             <option value="hexagon" selected>Hexagon</option>
                             <option value="square">Square</option>
                             <option value="triangle">Triangle</option>
+                            <option value="voronoi">Irregular</option>
                         </select>
                     </label>
                     <div class="field">
@@ -117,6 +118,7 @@
                             <option value="infinite">Infinite canvas</option>
                             <option value="country">Country</option>
                             <option value="radial">Radial</option>
+                            <option value="random">Random</option>
                         </select>
                         <div id="boardShapePicker" class="board-picker" data-labelled-by="boardShapeLabel"></div>
                     </div>
@@ -198,6 +200,56 @@
                             More spaces in the outer rings
                         </label>
                     </div>
+                    <div class="hidden" id="randomFields">
+                        <div class="field">
+                            <span class="field-label" id="randomMapLabel">Map</span>
+                            <div id="randomMap" class="mode-switch" role="group" aria-labelledby="randomMapLabel">
+                                <button type="button" data-value="island" aria-pressed="true">Island</button>
+                                <button type="button" data-value="archipelago" aria-pressed="false">Archipelago</button>
+                                <button type="button" data-value="lakes" aria-pressed="false">Lakes</button>
+                            </div>
+                            <p class="field-hint" id="randomMapHint"></p>
+                        </div>
+                        <div class="field hidden" id="randomLakeField">
+                            <span class="field-label" id="randomLakeLabel">Lakes are</span>
+                            <div id="randomLakeMode" class="mode-switch" role="group" aria-labelledby="randomLakeLabel">
+                                <button type="button" data-value="hole" aria-pressed="true">Holes</button>
+                                <button type="button" data-value="water" aria-pressed="false">Water tiles</button>
+                            </div>
+                        </div>
+                        <label class="field">
+                            <span class="field-label">Tiles across</span>
+                            <input type="number" id="randomAcross" min="4" max="80" step="1" value="24" aria-label="Tiles across">
+                            <p class="field-hint">Rows follow, so the board is about as tall as it is wide.</p>
+                        </label>
+                        <label class="field">
+                            <span class="field-label range-label">Coast roughness <output id="randomRoughnessValue">60%</output></span>
+                            <input type="range" id="randomRoughness" min="0" max="100" step="5" value="60" aria-label="Coast roughness">
+                        </label>
+                        <label class="field">
+                            <span class="field-label range-label">Amount of land <output id="randomLandValue">50%</output></span>
+                            <input type="range" id="randomLand" min="0" max="100" step="5" value="50" aria-label="Amount of land">
+                        </label>
+                    </div>
+                    <div class="hidden" id="voronoiFields">
+                        <label class="field">
+                            <span class="field-label range-label">Irregularity <output id="voronoiIrregularityValue">60%</output></span>
+                            <input type="range" id="voronoiIrregularity" min="0" max="100" step="5" value="60" aria-label="Irregularity">
+                            <p class="field-hint">0 gives hexagons; more moves every tile's middle further from its place.</p>
+                        </label>
+                        <label class="field">
+                            <span class="field-label range-label">Even out sizes <output id="voronoiRelaxValue">2</output></span>
+                            <input type="range" id="voronoiRelax" min="0" max="6" step="1" value="2" aria-label="Even out tile sizes, in steps">
+                        </label>
+                    </div>
+                    <div class="field hidden" id="seedField">
+                        <label class="field-label" for="randomSeed">Seed</label>
+                        <div class="random-seed-row">
+                            <input type="number" id="randomSeed" min="0" max="999999" step="1" value="1" aria-describedby="randomSeedHint">
+                            <button type="button" class="secondary-button" id="randomNewSeed">New seed</button>
+                        </div>
+                        <p class="field-hint" id="randomSeedHint">The same seed and settings always give the same board. New seed generates a fresh one.</p>
+                    </div>
                     <div class="field dimension-fields" id="rectangularFields">
                         <label>
                             <span class="field-label" id="widthLabel">Width (columns)</span>
@@ -209,7 +261,31 @@
                         </label>
                         <p class="field-hint rectangle-hint">The same number for both gives a square board.</p>
                     </div>
+                    <label class="field" id="boardJitterField">
+                        <span class="field-label range-label">Corner wobble <output id="boardJitterValue">0%</output></span>
+                        <input type="range" id="boardJitter" min="0" max="100" step="5" value="0" aria-describedby="boardJitterHint">
+                        <p class="field-hint" id="boardJitterHint">Nudges the corners so the board looks hand drawn. Applies straight away; paint is kept.</p>
+                    </label>
+                    <div class="field" id="territoryField">
+                        <label class="field-label" for="territorySize">Group into territories</label>
+                        <select id="territorySize" aria-describedby="territoryHint">
+                            <option value="0" selected>Off</option>
+                            <option value="3">About 3 tiles each</option>
+                            <option value="6">About 6 tiles each</option>
+                            <option value="10">About 10 tiles each</option>
+                        </select>
+                        <p class="field-hint" id="territoryHint">Joins neighbouring tiles into larger spaces, like the regions of an area-control map. The tiles stay as faint lines inside.</p>
+                        <button type="button" class="secondary-button hidden" id="territoryReshuffle">Reshuffle territories</button>
+                        <input type="hidden" id="territorySeed" value="0">
+                    </div>
                     <button type="button" class="primary-button" data-action="generate-board">Generate Board</button>
+                    <div class="field trim-board" id="trimBoardField">
+                        <div class="trim-board-buttons">
+                            <button type="button" class="secondary-button" id="trimBoardToggle" aria-pressed="false" aria-describedby="trimBoardHint">Trim board</button>
+                            <button type="button" class="secondary-button hidden" id="trimBoardRestore">Restore all</button>
+                        </div>
+                        <p class="field-hint" id="trimBoardHint" role="status">Remove single tiles from the board by hand.</p>
+                    </div>
                 </form>
             </section>
 
@@ -717,6 +793,10 @@
     <script defer src="js/geometry/triangle.js"></script>
     <script defer src="js/geometry/square.js"></script>
     <script defer src="js/geometry/radial.js"></script>
+    <script defer src="js/geometry/random.js"></script>
+    <script defer src="js/geometry/jitter.js"></script>
+    <script defer src="js/geometry/voronoi.js"></script>
+    <script defer src="js/geometry/territories.js"></script>
     <script defer src="js/geometry/neighbors.js"></script>
     <script defer src="js/geometry.js"></script>
     <script defer src="js/renderer.js"></script>
@@ -744,6 +824,11 @@
     <script defer src="js/countryBoard.js"></script>
     <script defer src="js/countryRegions.js"></script>
     <script defer src="js/radialBoard.js"></script>
+    <script defer src="js/randomBoard.js"></script>
+    <script defer src="js/voronoiBoard.js"></script>
+    <script defer src="js/trimBoard.js"></script>
+    <script defer src="js/wobbleControl.js"></script>
+    <script defer src="js/territoryControl.js"></script>
     <script defer src="js/print.js"></script>
     <script defer src="js/exportDialog.js"></script>
     <script defer src="js/loadDialog.js"></script>

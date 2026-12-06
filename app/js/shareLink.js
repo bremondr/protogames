@@ -15,13 +15,17 @@
 const ShareLink = (() => {
     /**
      * Version of the link payload (not the project file format). 2 added infinite boards, 3 country
-     * boards, 4 players and start markers, 5 the board generator of circle boards (key `g`) and 6 radial boards; links without
+     * boards, 4 players and start markers, 5 the board generator of circle boards (key `g`), 6 radial boards and 7 random boards; links without
      * any of these are still written as version 1 so older apps can open them.
      */
-    const LINK_VERSION = 6;
+    const LINK_VERSION = 7;
     const GENERATOR_LINK_VERSION = 5;
     const PLAYER_LINK_VERSION = 4;
     const RADIAL_LINK_VERSION = 6;
+    const RANDOM_LINK_VERSION = 7;
+    // Hand trimming (boardConfig.trimmed and restored) and jitter came with random boards; an older app would build another board.
+    const TRIM_LINK_VERSION = 7;
+    const MAX_TRIM_IDS = ProjectFormat.MAX_TRIM_IDS;
     // First project file format that has players and dice; links made before it get them from the migration.
     const FORMAT_WITH_PLAYERS = 6;
     const SEATS = ['bottom', 'top', 'left', 'right'];
@@ -32,8 +36,8 @@ const ShareLink = (() => {
     const COUNTRY_MAX_SPAN = 201;
     // The link version a board shape needs. Circle boards carry their generator (`g`); a circle link without it is
     // still valid (generator 1), so unlike the others the shape does not require its version when reading.
-    const LINK_VERSION_FOR_SHAPE = { infinite: 2, country: 3, circle: GENERATOR_LINK_VERSION, radial: RADIAL_LINK_VERSION };
-    const SHAPES_REQUIRING_VERSION = ['infinite', 'country', 'radial'];
+    const LINK_VERSION_FOR_SHAPE = { infinite: 2, country: 3, circle: GENERATOR_LINK_VERSION, radial: RADIAL_LINK_VERSION, random: RANDOM_LINK_VERSION };
+    const SHAPES_REQUIRING_VERSION = ['infinite', 'country', 'radial', 'random'];
     const MAX_TILES = 20000;
     // The same caps as the project file validator, which owns them.
     const MAX_DIMENSION = ProjectFormat.MAX_BOARD_DIMENSION;
@@ -106,7 +110,7 @@ const ShareLink = (() => {
         const playerList = Array.isArray(players) ? players : [];
         const hasPlayers = playerList.length > 0 || starts.length > 0;
         return {
-            v: Math.max(LINK_VERSION_FOR_SHAPE[boardConfig && boardConfig.boardShape] || 1, hasPlayers ? PLAYER_LINK_VERSION : 1),
+            v: Math.max(LINK_VERSION_FOR_SHAPE[boardConfig && boardConfig.boardShape] || 1, hasPlayers ? PLAYER_LINK_VERSION : 1, hasTrim(boardConfig) ? TRIM_LINK_VERSION : 1),
             f: formatVersion,
             n: projectName || '',
             c: fullConfig ? boardConfig : fullConfig,
@@ -128,6 +132,10 @@ const ShareLink = (() => {
         throw new Error(message);
     }
 
+    // Settings an older app would not know and so build another board, or none: hand trimming, jitter, irregular
+    // tiles and territories (link version 7).
+    const hasTrim = (config) => Boolean(config && ((Array.isArray(config.trimmed) && config.trimmed.length) || (Array.isArray(config.restored) && config.restored.length) || config.jitter > 0 || config.gridType === 'voronoi' || config.territories > 0));
+
     /** The generator version a payload's board was made with: `g`, or generator 1 for a circle link that has none. */
     function generatorOf(data) {
         if (data.g !== undefined) return data.g;
@@ -148,6 +156,14 @@ const ShareLink = (() => {
             if (config[key] === undefined) continue;
             if (!Number.isInteger(config[key]) || config[key] < 1 || config[key] > limit(key)) fail(`The board ${key} in the link is out of range.`);
         }
+        if (config.jitter !== undefined && (!Number.isInteger(config.jitter) || config.jitter < 0 || config.jitter > 100)) fail('The board jitter in the link is out of range.');
+        for (const key of ['trimmed', 'restored']) {
+            if (config[key] === undefined) continue;
+            const list = config[key];
+            if (!Array.isArray(list) || list.length > MAX_TRIM_IDS || !list.every((id) => typeof id === 'string' && id.length > 0 && id.length <= 64)) {
+                fail('The trimmed tiles in the link are not valid.');
+            }
+        }
         return config;
     }
 
@@ -165,6 +181,7 @@ const ShareLink = (() => {
             if (data.g > Config.GENERATOR_VERSION) fail('This link was made by a newer version of Protogames (a newer board generator).');
         }
         if ((data.pl !== undefined || data.sc !== undefined || data.s !== undefined) && data.v < PLAYER_LINK_VERSION) fail('Unrecognised link.');
+        if (hasTrim(data.c) && data.v < TRIM_LINK_VERSION) fail('Unrecognised link.');
     }
 
     /** Rough tile count of a board's settings, high enough never to undercount (the exact check follows the build). */
